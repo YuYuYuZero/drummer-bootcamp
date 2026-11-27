@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鼓手修炼场</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 耐心又带劲的鼓房教练，一拍一拍带新手进阶
+   IDEA: 一套红色烤漆架子鼓的练习房：鼓皮白、鼓腔红、黄铜镲片
+   PICTURE: 音符滑向鼓皮靶心的节奏跑道；摆动的红色节拍器
+   COLOUR and TYPE: 鼓腔红主场、鼓皮白辅助、黄铜点睛；Archivo 数字 + Noto Sans SC
+   LAYOUT: 红色顶栏与标签，舞台在最上方，面板在下；600px 以下单列 */
+:root{color-scheme:light dark;--bg:light-dark(#f3f0eb,#160c0e);--ink:light-dark(#1d1315,#f2ebe6);--mut:light-dark(#6b5a5c,#bba7a8);--pan:light-dark(#fff,#24141a);--line:light-dark(#e3dad2,#43272d);--red:#b51f2e;--brass:#e0a526;--gold:light-dark(#9c6c06,#e8b443);--head:light-dark(#f8f1e7,#2d171c);--f:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;--n:"Archivo","Noto Sans SC",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
+header.top{background:var(--red);color:#fff;padding:20px max(4vw,16px) 0}
+.brand{max-width:1240px;margin:0 auto;display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(30px,4vw,42px);line-height:1.05;font-weight:900}
+.brand p{margin:0;opacity:.9}
+nav.tabs{max-width:1240px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{flex:none;background:none;color:#fff;border:0;padding:10px 18px;font:700 16px var(--f);border-radius:12px 12px 0 0;cursor:pointer;min-height:44px;opacity:.85}
+nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.stage{background:#1c0b10;border-radius:20px;padding:14px;color:#f6ece6;box-shadow:0 14px 34px rgba(80,0,14,.25)}
+.hud{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline;padding:2px 6px 10px}
+.hud b{font:800 26px var(--n);color:#fff}.hud span{font-size:13px;color:#cdb6b6}
+.hud .cnt{font-size:13px;color:#cdb6b6}.hud .md{margin-left:auto;color:var(--brass);font-weight:700}
+.fig{position:relative;height:clamp(230px,32vw,320px);border-radius:14px;overflow:hidden;cursor:pointer;touch-action:manipulation}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.nota{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.nb{background:#f8f1e7;color:#22151a;border-radius:12px;padding:6px 10px 8px;opacity:.72}.nb.cur{opacity:1}
+.bl{font-size:13px;color:#7a6466;font-weight:700}
+.bb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.bt{display:grid;justify-items:center;border-radius:8px;padding:2px 0;transition:background .08s}
+.bt svg{width:100%;max-width:84px;height:auto}
+.bt small{font-size:13px;color:#5d4a4c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bt.on{background:#ffdf94}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-top:12px}
+.hint{font-size:13px;color:#cdb6b6}
+.btn{min-height:44px;padding:0 22px;border-radius:999px;border:2px solid var(--red);background:var(--pan);color:var(--ink);font:700 16px var(--f);cursor:pointer}
+.btn.go{background:var(--red);color:#fff;min-width:110px}.btn.go.on{background:#fff;color:var(--red)}
+.btn.ghost{border-color:var(--line)}
+.pad{flex:1 1 220px;min-height:58px;border:0;border-radius:16px;background:radial-gradient(circle at 50% 30%,#fffaf2,#d7cdc0);color:#3a1219;font:900 21px var(--f);box-shadow:inset 0 -5px 0 rgba(0,0,0,.14),0 0 0 4px var(--brass);cursor:pointer;touch-action:manipulation;user-select:none}
+.pad small{font:500 13px var(--f);margin-left:8px;color:#6b4c50}.pad:active{transform:translateY(2px)}
+.chk{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+select,input[type=number]{font:16px var(--f);min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
+input[type=number]{width:5.2em}
+input[type=range]{accent-color:var(--red);width:100%;min-height:44px}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.panel{margin-top:26px}
+h2{font-size:24px;line-height:1.2;margin:0 0 6px}
+.ph p,.note{margin:0 0 14px;color:var(--mut);max-width:70ch}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.lc,.pc{display:grid;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--pan);color:var(--ink);font:inherit;cursor:pointer}
+.lc.sel,.pc.sel{border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--pan))}
+.lc:disabled{opacity:.5;cursor:not-allowed}
+.ln{font:800 14px var(--n);color:var(--red)}.lt{font-weight:700;font-size:17px;line-height:1.3}
+.lm{display:flex;gap:2px;flex-wrap:wrap;color:var(--ink)}.ls{font-size:14px;color:var(--gold)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:10px}
+.pc{justify-items:center;text-align:center}.pc b{font-size:15px}.pc span{font:500 13px var(--n);color:var(--mut)}
+.tipbox{margin:14px 0 4px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--brass) 18%,var(--pan))}
+.tipbox code{font:700 15px var(--n);color:var(--red)}
+.form{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-top:12px}
+.form label{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cr{display:grid;grid-template-columns:5.5em repeat(4,minmax(0,1fr));gap:8px;align-items:end;margin-bottom:10px}
+.cr.off{opacity:.4}.cr>b{align-self:center}
+.cs{display:grid;justify-items:center;gap:2px;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:6px}
+.cs svg{width:100%;max-width:72px;height:auto}.cs select{width:100%;font-size:14px}
+.metro{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,36px);align-items:start}
+.mpic{background:radial-gradient(circle at 50% 35%,var(--head),color-mix(in srgb,var(--head) 80%,#c9b59f));border-radius:20px;padding:18px;display:grid;justify-items:center}
+#msvg{width:100%;max-width:290px;height:auto}
+.lights{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.lights i{width:22px;height:22px;border-radius:50%;border:2px solid var(--red);transition:transform .08s}
+.lights i.on{background:var(--brass);border-color:var(--brass);transform:scale(1.25)}
+.lights i.acc{background:var(--red);transform:scale(1.4)}.lights i.mute{border-style:dashed;opacity:.5;transform:scale(1.2)}
+.mstat{margin:8px 0 0;color:var(--mut);min-height:1.6em;text-align:center}
+.bpmrow{display:flex;align-items:center;gap:8px}
+.bpm{flex:1;text-align:center}.bpm b{display:block;font:800 clamp(60px,9vw,92px)/1 var(--n);color:var(--red)}.bpm span{color:var(--mut)}
+.rnd{width:52px;height:52px;flex:none;border-radius:50%;border:2px solid var(--line);background:var(--pan);color:var(--ink);font:800 16px var(--n);cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+fieldset{border:1px solid var(--line);border-radius:14px;margin:16px 0 0;padding:4px 14px 10px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+legend{font-weight:700;padding:0 6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h2{font-size:20px}.card ol{padding-left:1.3em;margin:0}.card li{margin-bottom:6px}
+output{font:800 18px var(--n);color:var(--red)}
+.modal{position:fixed;inset:0;background:rgba(20,4,8,.62);display:grid;place-items:center;padding:16px;z-index:10}
+.mcard{background:var(--pan);color:var(--ink);border-radius:22px;padding:24px;width:100%;max-width:500px;max-height:92vh;overflow:auto}
+.stars{font-size:42px;color:var(--gold);letter-spacing:6px;line-height:1.2}.stars i{color:var(--line);font-style:normal}
+.big{font:800 56px/1 var(--n);color:var(--red);margin:6px 0}.big small{font:700 16px var(--f);color:var(--mut);margin-left:6px}
+.rs{color:var(--mut);font-size:15px}.mcard ul{padding-left:1.2em}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:#2b1218;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:11;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 28px;font-size:13px;color:var(--mut)}
+.kitwrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;align-items:start}
+#kit{display:block;width:100%;height:auto;max-height:440px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#kit .dr{cursor:pointer;transition:filter .08s}
+#kit .dr.next{filter:drop-shadow(0 0 5px #e0a526) drop-shadow(0 0 12px #e0a526)}
+#kit .dr.play,#kit .dr.hit{filter:drop-shadow(0 0 10px #fff) brightness(1.3)}
+.kl{fill:#f6ece6;font:700 15px var(--f);text-anchor:middle}
+#kJd{font-size:16px;font-weight:700;min-width:8em}
+.kitpic .hint{margin:4px 6px 2px;font-size:14px;min-height:2.6em}
+.kitctl{display:grid;gap:10px;background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.kitctl .note{margin:0}
+.blk{display:grid;gap:4px;font-weight:700}.blk select{width:100%;font-weight:400}
+.tempo{border:2px solid var(--red);border-radius:14px;padding:10px 12px}
+.tline{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.tline b{font:800 30px var(--n);color:var(--red)}.tline em{font-style:normal;color:var(--mut);margin-left:6px}
+.tempo .row{align-items:center;margin-top:6px;gap:6px}.tempo input[type=number]{width:4.6em;text-align:center;font:800 20px var(--n)}
+.tempo .rnd{width:46px;height:46px;font-size:14px}
+.btn.sm{padding:0 12px;font-size:14px;min-height:40px}
+.seg{display:flex;border:2px solid var(--red);border-radius:999px;overflow:hidden}
+.seg label{position:relative;flex:1;display:flex;justify-content:center;align-items:center;min-height:44px;cursor:pointer;font-weight:700}
+.seg input{position:absolute;opacity:0;pointer-events:none}.seg label:has(input:checked){background:var(--red);color:#fff}
+.seg label:has(:focus-visible){outline:3px solid var(--brass);outline-offset:-3px}
+.mysong{display:flex;gap:8px;flex-wrap:wrap}
+.score{position:relative;margin-top:18px;background:#f8f1e7;color:#22151a;border-radius:16px;padding:6px 0;max-height:470px;overflow:auto}
+.lnw{position:relative}svg.ln{display:block}
+.sl{stroke:#a3948a;stroke-width:1}.bl{stroke:#6d5a5c;stroke-width:1.2}
+.sec{font:700 14px var(--f);fill:#b51f2e}.bn{font:500 13px var(--n);fill:#8a7477}
+.nh{fill:#22151a;stroke:#22151a}.nh ellipse{stroke:none}.xh{stroke-width:1.9;fill:none}.oh{fill:none;stroke-width:1.4}
+.nh.acc{opacity:.28}.nh.ok{fill:#c48a00;stroke:#c48a00}.nh.bad{fill:#d0202f;stroke:#d0202f}
+.stem{stroke:#22151a;stroke-width:1.4}.bm{fill:#22151a}
+.tu{font:italic 700 13px var(--n);fill:#22151a}
+.c1{font:800 13px var(--n);fill:#22151a;text-anchor:middle}.c2{font:400 13px var(--n);fill:#9a8487;text-anchor:middle}
+.cur{position:absolute;left:0;top:0;width:3px;height:160px;background:rgba(181,31,46,.8);border-radius:2px;pointer-events:none}
+.small{font-size:14px;margin-top:8px}
+.legend{margin-top:18px}.legend h2{font-size:20px}
+#leg{display:block;width:100%;max-width:640px;height:auto;color:var(--ink)}
+#leg .lgn{cursor:pointer}#leg .lgn.hit{color:var(--red)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px}
+.lgc{display:grid;gap:3px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.lgc span{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.lgc kbd{font:700 13px var(--n);background:var(--red);color:#fff;border-radius:6px;padding:1px 8px}
+.lgc small{color:var(--mut);font-size:14px}
+.ed{margin-top:18px}.ed summary{font-weight:900;font-size:20px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.edg{border-collapse:separate;border-spacing:3px}
+.edg th{font:600 13px var(--f);color:var(--mut);padding:0 4px;white-space:nowrap;text-align:right}.edg thead th{text-align:center}
+.ec{width:36px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:#fff;font:800 16px var(--n);cursor:pointer;padding:0}
+.ec.bt{border-color:color-mix(in srgb,var(--red) 50%,var(--line))}.ec.on{background:var(--red);border-color:var(--red)}
+.edbar{min-width:7em;text-align:center;align-self:center}
+input[type=text],textarea{font:16px var(--f);min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
+textarea{width:100%;font:14px/1.4 ui-monospace,Consolas,monospace}
+h3{font-size:17px;margin:18px 0 6px}
+@media(max-width:860px){.kitwrap{grid-template-columns:1fr}}
+@media(max-width:760px){.metro{grid-template-columns:1fr}}
+@media(max-width:600px){.nota{grid-template-columns:1fr}.nb+.nb{display:none}.hud .md{margin-left:0;width:100%}.cr{grid-template-columns:repeat(2,minmax(0,1fr))}.cr>b{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>鼓手修炼场</h1><p>从四分音符到前八后十六，一拍一拍练成高手</p></div>
+  <nav class="tabs" aria-label="页面">
+    <button data-tab="kit">架子鼓教学</button><button data-tab="levels">节奏闯关</button><button data-tab="free">节奏练习</button><button data-tab="custom">自编节奏</button><button data-tab="metro">节拍器</button><button data-tab="setup">设置与校准</button>
+  </nav>
+</header>
+<main class="wrap">
+  <section id="p-kit" hidden>
+    <div class="kitwrap">
+      <div class="kitpic stage">
+        <div class="hud">
+          <div><b id="kAcc">—</b> <span>准确率</span></div>
+          <div><b id="kCombo">0</b> <span>连击</span></div>
+          <div class="cnt" id="kJd" aria-live="polite"></div>
+          <div class="md" id="kSec"></div>
+        </div>
+        <svg id="kit" viewBox="-40 0 680 420" role="img" aria-label="架子鼓：点任意鼓或镲听声音">
+          <defs>
+            <linearGradient id="kShell" x1="0" x2="1"><stop offset="0" stop-color="#5e0c15"/><stop offset=".42" stop-color="#d23a48"/><stop offset="1" stop-color="#560a13"/></linearGradient>
+            <radialGradient id="kBrass" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#e0a526"/><stop offset="1" stop-color="#94660a"/></radialGradient>
+            <radialGradient id="kHead" cx=".45" cy=".4"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#d6cbbd"/></radialGradient>
+          </defs>
+          <ellipse cx="320" cy="405" rx="300" ry="12" fill="rgba(0,0,0,.4)"/>
+          <g stroke="#a6a6ae" stroke-width="4" stroke-linecap="round" fill="none">
+            <path d="M150 84V400M150 400L120 405M150 400L180 405"/><path d="M500 104V400M500 400L470 405M500 400L530 405"/>
+            <path d="M78 180V400M78 400L50 405M78 400L106 405"/><path d="M160 290V400M160 400L136 405M160 400L184 405"/>
+            <path d="M452 330L448 403M558 330L562 403"/>
+          </g>
+          <g class="dr" data-d="K"><circle cx="320" cy="300" r="98" fill="url(#kShell)"/><circle cx="320" cy="300" r="86" fill="url(#kHead)"/><text x="320" y="296" text-anchor="middle" font-size="28" font-weight="900" fill="#7c111d">底鼓</text><text x="320" y="326" text-anchor="middle" font-size="15" fill="#6b4c50">右脚 · 空格</text></g>
+          <g class="dr" data-d="T1"><rect x="214" y="168" width="96" height="44" fill="url(#kShell)"/><ellipse cx="262" cy="212" rx="48" ry="13" fill="#5e0c15"/><ellipse cx="262" cy="168" rx="48" ry="13" fill="url(#kHead)" stroke="#5e0c15" stroke-width="2"/><text class="kl" x="262" y="142">高嗵 · T</text></g>
+          <g class="dr" data-d="T2"><rect x="332" y="168" width="96" height="44" fill="url(#kShell)"/><ellipse cx="380" cy="212" rx="48" ry="13" fill="#5e0c15"/><ellipse cx="380" cy="168" rx="48" ry="13" fill="url(#kHead)" stroke="#5e0c15" stroke-width="2"/><text class="kl" x="380" y="142">中嗵 · Y</text></g>
+          <g class="dr" data-d="S"><rect x="98" y="250" width="124" height="36" fill="url(#kShell)"/><ellipse cx="160" cy="286" rx="62" ry="14" fill="#5e0c15"/><ellipse cx="160" cy="250" rx="62" ry="14" fill="url(#kHead)" stroke="#5e0c15" stroke-width="2"/><text class="kl" x="160" y="224">军鼓 · F</text></g>
+          <g class="dr" data-d="F"><rect x="440" y="250" width="130" height="80" fill="url(#kShell)"/><ellipse cx="505" cy="330" rx="65" ry="15" fill="#5e0c15"/><ellipse cx="505" cy="250" rx="65" ry="15" fill="url(#kHead)" stroke="#5e0c15" stroke-width="2"/><text class="kl" x="505" y="224">落地嗵 · H</text></g>
+          <g class="dr" data-d="H"><ellipse cx="78" cy="181" rx="60" ry="9" fill="url(#kBrass)"/><ellipse cx="78" cy="172" rx="60" ry="9" fill="url(#kBrass)" stroke="#94660a"/><text class="kl" x="78" y="148">踩镲 · J</text></g>
+          <g class="dr" data-d="P"><path d="M56 399 L100 399 L94 386 L62 386Z" fill="#9a9aa2"/><text class="kl" x="4" y="380">踩镲脚 · V</text></g>
+          <g class="dr" data-d="C"><ellipse cx="150" cy="80" rx="84" ry="15" fill="url(#kBrass)" stroke="#94660a" transform="rotate(-8 150 80)"/><circle cx="150" cy="80" r="4" fill="#6b4a08"/><text class="kl" x="150" y="44">吊镲 · R</text></g>
+          <g class="dr" data-d="R"><ellipse cx="500" cy="100" rx="92" ry="16" fill="url(#kBrass)" stroke="#94660a" transform="rotate(7 500 100)"/><circle cx="500" cy="100" r="4" fill="#6b4a08"/><text class="kl" x="500" y="62">叮叮镲 · U</text></g>
+        </svg>
+        <p class="hint" id="kTip">点任意一个鼓或镲听它的声音，下面的鼓谱对照会标出它在谱上的位置。</p>
+      </div>
+      <div class="kitctl">
+        <label class="blk">歌曲<select id="kSong"></select></label>
+        <p class="note" id="kDesc"></p>
+        <div class="mysong" id="kMy" hidden><button class="btn ghost sm" id="kEdit">编辑这首</button><button class="btn ghost sm" id="kDel">删除这首</button></div>
+        <div class="tempo">
+          <div class="tline"><span>原速 <b id="kOrig">117</b></span><span>当前 <b id="kBpmV">117</b> BPM<em id="kPct">100%</em></span></div>
+          <div class="row"><button class="rnd" data-k="-10">−10</button><button class="rnd" data-k="-5">−5</button><input type="number" id="kBpm" min="30" max="240" aria-label="当前速度"><button class="rnd" data-k="5">+5</button><button class="rnd" data-k="10">+10</button></div>
+          <input type="range" id="kRange" min="30" max="240" aria-label="速度滑块">
+          <div class="row" id="kPctBtns"></div>
+        </div>
+        <label class="blk">段落<select id="kSecSel"></select></label>
+        <label class="blk">你负责打（其余部分自动伴奏）<select id="kMine"></select></label>
+        <div class="seg" role="radiogroup" aria-label="模式"><label><input type="radio" name="kMode" value="listen">听示范</label><label><input type="radio" name="kMode" value="play" checked>跟着打</label></div>
+        <div class="form" style="margin:0;gap:0 18px">
+          <label class="chk"><input type="checkbox" id="kClick" checked> 节拍器</label>
+          <label class="chk"><input type="checkbox" id="kDemo"> 我的部分也放示范</label>
+          <label class="chk"><input type="checkbox" id="kLoop" checked> 循环</label>
+          <label class="chk"><input type="checkbox" id="kClimb"> 每遍 +<input type="number" id="kClimbS" value="3" min="1" max="20" aria-label="每遍加速"> 直到原速</label>
+        </div>
+        <div class="row" style="margin:0"><button class="btn go" id="kGo">开始</button><span class="note" style="align-self:center">回车键开始/停止</span></div>
+      </div>
+    </div>
+    <div class="score" id="score"></div>
+    <p class="note small">简化记谱：省略了休止符。上方符干是双手（镲、军鼓、嗵鼓），下方符干是双脚（底鼓、踩镲踏板）；“×”形符头是镲，头上带“o”是开镲，带括号的是轻音（ghost note）；“3”“6”表示三连音、六连音。灰色音符是自动伴奏，金色是打中，红色是漏掉。教学曲目和风格练习曲都是按常见曲风写的原创练习曲，真实歌曲可以在最下面自己录入。</p>
+    <div class="card legend">
+      <h2>鼓谱对照：谱上哪个位置 = 哪个鼓</h2>
+      <svg id="leg" viewBox="0 0 600 146" role="img" aria-label="各个鼓在五线谱上的位置"></svg>
+      <div class="lgrid" id="lgrid"></div>
+    </div>
+    <details class="card ed" id="ed">
+      <summary>录入你自己的歌曲鼓谱</summary>
+      <p class="note">照着手上的鼓谱，一小节一小节点格子：每行一个鼓，每格是一个十六分音符（一拍 4 格；三连音小节一拍 6 格）。踩镲格子再点一次变成开镲 o，军鼓格子再点一次变成轻音 g。</p>
+      <div class="form"><label>歌名 <input type="text" id="edName" maxlength="40"></label><label>原速 <input type="number" id="edBpm" min="30" max="240"> BPM</label><label>本小节段落 <input type="text" id="edSec" maxlength="20"></label><label>本小节每拍 <select id="edL"><option value="16">4 格（十六分）</option><option value="24">6 格（三连音 / 六连音）</option></select></label></div>
+      <div class="row"><button class="rnd" id="edPrev" aria-label="上一小节">‹</button><b class="edbar" id="edBar"></b><button class="rnd" id="edNext" aria-label="下一小节">›</button><button class="btn ghost sm" id="edAdd">新增空小节</button><button class="btn ghost sm" id="edDup">复制本小节</button><button class="btn ghost sm" id="edDel">删除本小节</button><button class="btn ghost sm" id="edClr">清空本小节</button></div>
+      <div class="scroll"><table class="edg" id="edGrid"></table></div>
+      <div class="row"><button class="btn go" id="edSave">保存并打开练习</button><button class="btn ghost" id="edNew">新建空白鼓谱</button><button class="btn ghost" id="edFrom">以当前歌曲为模板</button></div>
+      <h3>分享或备份</h3>
+      <textarea id="edCode" rows="4" spellcheck="false" placeholder="点「生成代码并复制」，或把分享来的鼓谱代码粘贴到这里再点「导入代码」"></textarea>
+      <div class="row"><button class="btn ghost" id="edOut">生成代码并复制</button><button class="btn ghost" id="edIn">导入代码</button><span class="note" id="edMsg" style="align-self:center;margin:0"></span></div>
+    </details>
+  </section>
+  <section id="stage" class="stage" aria-label="节奏跑道">
+    <div class="hud">
+      <div><b id="hAcc">—</b> <span>准确率</span></div>
+      <div><b id="hCombo">0</b> <span>连击</span></div>
+      <div><b id="hBpm">70</b> <span>BPM</span></div>
+      <div class="cnt" id="hCnt"></div>
+      <div class="md" id="hMode"></div>
+    </div>
+    <div class="fig" id="fig"><canvas id="cv"></canvas></div>
+    <div class="nota" id="nota"></div>
+    <div class="ctrl">
+      <button class="btn go" id="go">开始</button>
+      <button class="pad" id="pad">敲<small>空格 / F / J</small></button>
+      <label class="chk"><input type="checkbox" id="guide"> 示范音</label>
+      <span class="hint" id="offHint"></span>
+    </div>
+  </section>
+
+  <section class="panel" id="p-levels">
+    <div class="ph"><h2>闯关路线</h2><p>每关 8 小节，先响 4 下预备拍。音符滑到左边鼓皮时敲击。准确率 60% 得一星并解锁下一关，80% 两星，92% 三星。刚开始可以打开「示范音」先听，熟了再关掉。</p></div>
+    <div class="lv" id="lvGrid"></div>
+  </section>
+
+  <section class="panel" id="p-free" hidden>
+    <div class="ph"><h2>节奏库</h2><p>选一个节奏型反复练；再选一个「变换到」，练两种节奏之间的无缝切换，比如八分 ↔ 前八后十六。练习不会自动结束，按停止看小结。</p></div>
+    <div class="lib" id="lib"></div>
+    <div class="tipbox" id="tip"></div>
+    <div class="form">
+      <label>变换到 <select id="fB"></select></label>
+      <label>每 <select id="fN"><option>1</option><option selected>2</option><option>4</option></select> 小节切换</label>
+      <label>速度 <input type="number" id="fBpm" min="30" max="240" value="66"> BPM</label>
+      <label class="chk"><input type="checkbox" id="fAuto" checked> 自动加速</label>
+      <label>每 4 小节准确率 ≥90% 就 + <input type="number" id="fStep" min="1" max="20" value="4"> ，最高 <input type="number" id="fMax" min="40" max="240" value="140"></label>
+    </div>
+  </section>
+
+  <section class="panel" id="p-custom" hidden>
+    <div class="ph"><h2>自编节奏</h2><p>每个格子是一拍，为每一拍挑一种节奏型，最多 4 小节循环练习。</p></div>
+    <div id="cGrid"></div>
+    <div class="form">
+      <label>循环 <select id="cN"><option>1</option><option>2</option><option>3</option><option selected>4</option></select> 小节</label>
+      <label>速度 <input type="number" id="cBpm" min="30" max="240" value="70"> BPM</label>
+    </div>
+    <div class="row" id="cPre"></div>
+  </section>
+
+  <section class="panel" id="p-metro" hidden>
+    <div class="metro">
+      <div class="mpic">
+        <svg id="msvg" viewBox="0 0 240 300" role="img" aria-label="摆动的节拍器">
+          <defs>
+            <linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#6d0f19"/><stop offset=".45" stop-color="#c8303f"/><stop offset="1" stop-color="#5e0c15"/></linearGradient>
+            <linearGradient id="face" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fdf8f0"/><stop offset="1" stop-color="#e4d8c9"/></linearGradient>
+          </defs>
+          <ellipse cx="120" cy="291" rx="96" ry="7" fill="rgba(0,0,0,.2)"/>
+          <path d="M42 286 L98 24 Q120 10 142 24 L198 286 Z" fill="url(#wood)"/>
+          <path d="M98 24 Q120 10 142 24" stroke="rgba(255,255,255,.45)" stroke-width="2" fill="none"/>
+          <path d="M80 256 L107 46 L133 46 L160 256 Z" fill="url(#face)"/>
+          <g id="ticks" stroke="#b9a48e" stroke-width="2"></g>
+          <g id="arm"><rect x="118" y="38" width="4" height="212" rx="2" fill="#e0a526"/><rect id="wt" x="107" y="120" width="26" height="20" rx="4" fill="#2b1a12" stroke="#e0a526" stroke-width="2"/></g>
+          <rect x="38" y="258" width="164" height="30" rx="7" fill="#5a0b14"/>
+          <circle cx="120" cy="246" r="7" fill="#e0a526"/>
+        </svg>
+        <div class="lights" id="lights"></div>
+        <p class="mstat" id="mStat"></p>
+      </div>
+      <div>
+        <div class="bpmrow">
+          <button class="rnd" data-d="-5">−5</button><button class="rnd" data-d="-1">−1</button>
+          <div class="bpm"><b id="mBpm">100</b><span id="mName"></span></div>
+          <button class="rnd" data-d="1">+1</button><button class="rnd" data-d="5">+5</button>
+        </div>
+        <input type="range" id="mRange" min="30" max="260" value="100" aria-label="速度">
+        <div class="row"><button class="btn go" id="mGo">开始</button><button class="btn ghost" id="mTap">TAP 敲出速度</button></div>
+        <div class="form">
+          <label>每小节 <select id="mBeats"></select> 拍</label>
+          <label>细分 <select id="mSub"></select></label>
+          <label>音色 <select id="mSnd"><option value="beep">电子音</option><option value="wood">木鱼</option><option value="cow">牛铃</option></select></label>
+          <label class="chk"><input type="checkbox" id="mAcc" checked> 第一拍重音</label>
+        </div>
+        <fieldset><legend>速度阶梯：慢慢逼近目标速度</legend>
+          <label class="chk"><input type="checkbox" id="mTr"> 开启</label>
+          <label>每 <input type="number" id="mTrE" min="1" max="32" value="4"> 小节 +<input type="number" id="mTrS" min="1" max="30" value="5"></label>
+          <label>最高 <input type="number" id="mTrM" min="40" max="260" value="160"> BPM</label>
+        </fieldset>
+        <fieldset><legend>静音小节：练你心里的节拍</legend>
+          <label class="chk"><input type="checkbox" id="mGap"> 开启</label>
+          <label>响 <input type="number" id="mGp" min="1" max="16" value="3"> 小节，静 <input type="number" id="mGm" min="1" max="16" value="1"> 小节</label>
+        </fieldset>
+        <p class="note" style="margin-top:12px">空格键开始/停止。细分可以直接选「前八后十六」等节奏型，节拍器会把它敲出来，方便配合真鼓或哑鼓垫练习。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-setup" hidden>
+    <div class="cols">
+      <div class="card">
+        <h2>延迟校准</h2>
+        <p class="note">蓝牙耳机和部分声卡会让声音晚到，结果“明明打准了却判晚”。点开始，先听 4 下，再跟着接下来 12 下咔嗒声敲空格，或点下面的鼓面。</p>
+        <div class="row"><button class="btn go" id="calGo">开始校准</button><button class="pad" id="calPad">敲</button></div>
+        <p id="calMsg" aria-live="polite"></p>
+        <label>手动微调 <output id="offV">0</output> ms<input type="range" id="off" min="-150" max="250" step="1"></label>
+      </div>
+      <div class="card">
+        <h2>声音</h2>
+        <label>总音量<input type="range" id="vol" min="0" max="1" step=".05"></label>
+        <label>节拍器音量<input type="range" id="cvol" min="0" max="1.5" step=".05"></label>
+        <div class="row"><button class="btn ghost" id="reset">清除闯关进度</button></div>
+      </div>
+      <div class="card">
+        <h2>新手进阶建议</h2>
+        <ol>
+          <li>每天 15–20 分钟，比一周练一次两小时更有效。</li>
+          <li>先降到能打准 100% 的速度，再每次加 4–5 BPM。准比快重要。</li>
+          <li>嘴里数出来：“1 e &amp; a”。能数出声的节奏才是真的会了。</li>
+          <li>前八后十六 = 八分 + 两个十六分。先分别练熟八分和十六分，再练两者切换。</li>
+          <li>用节拍器的静音小节：声音停了你还要稳，这是新手和高手的分水岭。</li>
+          <li>键盘练的是节奏感；有鼓或哑鼓垫时，用节拍器页配合真鼓棒练。</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>进度和设置只保存在当前浏览器。键盘：空格 / F / J / D / K 敲击，Esc 停止。</footer>
+<div id="toast" role="status"></div>
+<div class="modal" id="res" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="rT"><h2 id="rT"></h2><div id="rBody"></div><div class="row" id="rBtns"></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const FONT='"Noto Sans SC","Microsoft YaHei",sans-serif';
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CELLS={
+  q:{n:'四分音符',s:'四分',on:[0],c:'1',tip:'每拍一下，和节拍器的“嗒”同时落下。'},
+  e:{n:'八分音符',s:'八分',on:[0,.5],c:'1 &',tip:'一拍两下，数“1 和 2 和”，两下之间距离相等。'},
+  s:{n:'十六分音符',s:'十六分',on:[0,.25,.5,.75],c:'1 e & a',tip:'一拍四下，右左右左交替，先慢后快。'},
+  es:{n:'前八后十六',s:'前八后十六',on:[0,.5,.75],c:'1 · & a',tip:'前半拍一下，后半拍两下：“哒——哒哒”。第一下要留足半拍。'},
+  se:{n:'前十六后八',s:'前十六后八',on:[0,.25,.5],c:'1 e & ·',tip:'前半拍两下，后半拍一下：“哒哒哒——”。'},
+  syn:{n:'小切分',s:'小切分',on:[0,.25,.75],c:'1 e · a',tip:'十六-八-十六，中间那下拉长，最后一下别抢。'},
+  de:{n:'附点八分+十六',s:'附点+十六',on:[0,.75],c:'1 · · a',tip:'“咚——哒”，第二下很短，紧贴着下一拍。'},
+  sd:{n:'十六+附点八分',s:'十六+附点',on:[0,.25],c:'1 e · ·',tip:'两下紧挨着打在拍头，然后安静地等。'},
+  off:{n:'后半拍八分',s:'后八分',on:[.5],c:'· &',tip:'拍头不打，只打“和”。心里一定要数拍头。'},
+  r16:{n:'后十六',s:'后十六',on:[.25,.5,.75],c:'· e & a',tip:'拍头空出来，后面三下连打。'},
+  t:{n:'八分三连音',s:'三连音',on:[0,1/3,2/3],c:'1 la li',tip:'一拍均分三下，数“1 la li”，别打成前八后十六。'}
+};
+const ORDER=Object.keys(CELLS);
+const LV=[
+  {n:'稳稳的四分',set:['q'],bpm:70},{n:'八分音符',set:['e'],bpm:70},
+  {n:'四分 ↔ 八分',set:['q','e'],bpm:72,m:'swap'},{n:'十六分音符',set:['s'],bpm:60},
+  {n:'前八后十六',set:['es'],bpm:64},{n:'前十六后八',set:['se'],bpm:64},
+  {n:'八分 ↔ 前八后十六',set:['e','es'],bpm:70,m:'swap'},{n:'前八后十六 ↔ 前十六后八',set:['es','se'],bpm:70,m:'swap'},
+  {n:'小切分',set:['syn'],bpm:60},{n:'附点节奏',set:['de','sd'],bpm:62,m:'swap'},
+  {n:'反拍：后半拍',set:['e','off'],bpm:72,m:'swap'},{n:'八分 ↔ 三连音',set:['e','t'],bpm:66,m:'swap'},
+  {n:'十六分家族混合',set:['s','es','se','syn'],bpm:72,m:'mix'},{n:'综合测验',set:['e','s','es','se','syn','de','off','r16'],bpm:80,m:'mix'},
+  {n:'高手之路',set:ORDER,bpm:100,m:'mix'}
+];
+const WIN={p:.035,g:.075,o:.15},PTS={p:100,g:75,o:40,m:0};
+const JL={p:['完美','#ffd25a'],g:['很好','#ffffff'],o:['还行','#efbcab'],m:['漏了','#9c8a8a'],x:['多打','#ff8a7a']};
+let S={vol:.8,cvol:1,off:0,guide:true,snd:'beep',mbpm:100,stars:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('drumdojo')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('drumdojo',JSON.stringify(S))}catch(e){}};
+const clampB=(v,d=70)=>Math.min(240,Math.max(30,Math.round(v)||d));
+
+/* ---------- 声音 ---------- */
+let ac,master,nb;
+function A(){
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});master=ac.createGain();master.gain.value=S.vol;master.connect(ac.destination);
+    nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(ac.state!=='running')ac.resume();return ac}
+const aNow=()=>ac.currentTime-(ac.outputLatency||0);
+function tone(t,f,dur,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.03)}
+function noise(t,dur,v,type,f){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl).connect(g).connect(master);s.start(t,Math.random()*.5);s.stop(t+dur+.03)}
+function click(t,l){const v=[.3,.55,.9][l]*S.cvol;if(v<=0)return;
+  if(S.snd==='wood'){tone(t,[900,1100,1500][l],.04,v,'triangle');noise(t,.02,v*.4,'bandpass',[1800,2200,3000][l])}
+  else if(S.snd==='cow'){tone(t,[480,560,640][l],.09,v*.3,'square');tone(t,[720,845,960][l],.09,v*.25,'square')}
+  else tone(t,[880,1200,1760][l],.05,v,'sine')}
+const snare=t=>{noise(t,.16,.5,'highpass',1400);tone(t,190,.09,.32,'triangle')};
+const hat=t=>noise(t,.045,.2,'highpass',7000);
+
+/* ---------- 记谱 ---------- */
+function cellSVG(k,dw=84){
+  const on=CELLS[k].on,n=on.length,tr=k==='t',d=on.map((o,i)=>(on[i+1]??1)-o),e=1e-6;
+  const X=o=>16+o*54,sx=o=>X(o)+4.6,hy=50,st=14;let s='';
+  if(on[0]>0){const x=X(0)+2;s+=`<circle cx="${x}" cy="27" r="2.6"/>`+(on[0]<.5?`<circle cx="${x-2}" cy="34" r="2.6"/>`:'')+`<path d="M${x} 27 L${x+6} 26 L${x+1} ${on[0]<.5?47:42}" stroke="currentColor" stroke-width="1.6" fill="none"/>`}
+  on.forEach((o,i)=>{const x=X(o);s+=`<ellipse cx="${x}" cy="${hy}" rx="6.2" ry="4.4" transform="rotate(-22 ${x} ${hy})"/><rect x="${x+4.6}" y="${st}" width="1.6" height="${hy-st-1}"/>`;if(Math.abs(d[i]-.75)<.01)s+=`<circle cx="${x+11}" cy="${hy-1}" r="1.9"/>`});
+  if(n===1){const x=sx(on[0])+1.6;if(d[0]<1-e)s+=`<path d="M${x} ${st} q2 9 9 13 q-4 -2 -9 -6z"/>`}
+  else{s+=`<rect x="${sx(on[0])}" y="${st}" width="${sx(on[n-1])-sx(on[0])+1.6}" height="4"/>`;
+    if(tr)s+=`<text x="${(sx(on[0])+sx(on[n-1]))/2}" y="10" font-size="12" font-weight="700" text-anchor="middle">3</text>`;
+    else for(let i=0;i<n;i++){if(d[i]>.25+e)continue;const x=sx(on[i]),y=st+7,nx=i<n-1&&d[i+1]<=.25+e,px=i>0&&d[i-1]<=.25+e;
+      if(nx)s+=`<rect x="${x}" y="${y}" width="${sx(on[i+1])-x+1.6}" height="4"/>`;else if(!px)s+=i===n-1?`<rect x="${x-8}" y="${y}" width="9.6" height="4"/>`:`<rect x="${x}" y="${y}" width="9" height="4"/>`}}
+  return `<svg viewBox="0 0 84 62" width="${dw}" height="${Math.round(dw*62/84)}" fill="currentColor" aria-hidden="true">${s}</svg>`}
+const syl=(k,o,b)=>{const i=k==='t'?Math.round(o*3):Math.round(o*4);return i?(k==='t'?['','la','li']:['','e','&','a'])[i]:String(b+1)};
+
+/* ---------- 游戏 ---------- */
+const G={run:false,bars:[],notes:[],fx:[],cur:-2};
+let mode={type:'level'},tab='levels',selLv=LV.findIndex((_,i)=>!(S.stars[i]>=1));if(selLv<0)selLv=LV.length-1;
+const F={a:'es'};
+let C=[['e','e','e','e'],['es','es','es','es'],['e','es','e','es'],['es','es','es','q']];
+function levelCfg(i){const L=LV[i],[a,b]=L.set;return{name:`第 ${i+1} 关 · ${L.n}`,bpm:L.bpm,total:8,lv:i,gen:j=>{
+  if(L.set.length===1)return[a,a,a,a];if(L.m==='swap'){const k=Math.floor(j/2)%2?b:a;return[k,k,k,k]}
+  if(j===0)return[a,a,a,a];return[0,0,0,0].map(()=>L.set[Math.random()*L.set.length|0])}}}
+function freeCfg(){const a=F.a,b=$('#fB').value,n=+$('#fN').value;return{name:`练习 · ${CELLS[a].s}${b?' ↔ '+CELLS[b].s:''}`,bpm:clampB(+$('#fBpm').value),
+  auto:$('#fAuto').checked?{step:+$('#fStep').value||4,max:clampB(+$('#fMax').value,140)}:null,gen:j=>{const k=b&&Math.floor(j/n)%2?b:a;return[k,k,k,k]}}}
+function customCfg(){const n=+$('#cN').value,g=C.map(r=>r.slice());return{name:`自编节奏 · ${n} 小节循环`,bpm:clampB(+$('#cBpm').value),gen:j=>g[j%n]}}
+const cfg=()=>mode.type==='free'?freeCfg():mode.type==='custom'?customCfg():levelCfg(selLv);
+
+function startGame(){
+  stopMetro();kStop(false);A();document.activeElement?.blur?.();const c=cfg();
+  Object.assign(G,{run:true,c,bars:[],notes:[],ni:0,bpm:c.bpm,pts:0,n:0,cnt:{p:0,g:0,o:0,m:0,x:0},combo:0,maxC:0,dts:[],per:{},chk:0,fx:[],jd:null,cb:0,cbt:0,end:0,cur:-2,curB:-2});
+  const spb=60/G.bpm;G.spb0=spb;G.t0=ac.currentTime+.3+4*spb;
+  for(let i=0;i<4;i++)click(G.t0-(4-i)*spb,i?1:2);
+  addBar();sched();G.timer=setInterval(sched,25);
+  $('#go').textContent='停止';$('#go').classList.add('on');$('#hMode').textContent=c.name;hud()}
+function addBar(){const c=G.c,i=G.bars.length;if(c.total&&i>=c.total)return false;
+  const p=G.bars[i-1],start=p?p.start+240/p.bpm:G.t0,bpm=G.bpm,spb=60/bpm,cells=c.gen(i);G.bars.push({i,start,bpm,cells});
+  cells.forEach((k,b)=>CELLS[k].on.forEach(o=>G.notes.push({t:start+(b+o)*spb,bar:i,k,o,sy:syl(k,o,b),j:null})));
+  if(c.total&&i===c.total-1)G.end=start+4*spb+.45;return true}
+function sched(){if(!G.run)return;const ahead=ac.currentTime+Math.max(3,480/G.bpm+1);while(G.bars.at(-1).start<ahead&&addBar());
+  for(;;){const b=G.bars[G.cb];if(!b)break;const spb=60/b.bpm,t=b.start+G.cbt*spb;if(t>ac.currentTime+.12)break;
+    click(t,G.cbt?1:2);if(S.guide)CELLS[b.cells[G.cbt]].on.forEach(o=>hat(t+o*spb));if(++G.cbt>3){G.cbt=0;G.cb++}}}
+function stopGame(show,done){if(!G.run)return;G.run=false;clearInterval(G.timer);$('#go').textContent='开始';$('#go').classList.remove('on');if(show&&G.n)results(done)}
+function judge(n,r,dt){n.j=r;G.n++;G.pts+=PTS[r];G.cnt[r]++;const p=G.per[n.k]||(G.per[n.k]={s:0,c:0});p.s+=PTS[r];p.c++;
+  if(r==='m')G.combo=0;else{G.combo++;G.maxC=Math.max(G.maxC,G.combo);G.dts.push(dt);G.fx.push({at:performance.now(),c:JL[r][1]})}
+  G.jd={r,dt,at:performance.now()};hud()}
+function hit(){const now=aNow();snare(ac.currentTime);G.flash=performance.now();const t=now-S.off/1000;if(t<G.t0-.3)return;
+  let best=null,bd=9;for(let i=G.ni;i<G.notes.length;i++){const n=G.notes[i];if(n.t>t+WIN.o)break;if(n.j)continue;const d=Math.abs(t-n.t);if(d<bd){bd=d;best=n}}
+  if(best&&bd<=WIN.o)judge(best,bd<=WIN.p?'p':bd<=WIN.g?'g':'o',t-best.t);else{G.cnt.x++;G.combo=0;G.jd={r:'x',at:performance.now()};hud()}}
+function hud(){$('#hAcc').textContent=G.n?Math.round(G.pts/G.n)+'%':'—';$('#hCombo').textContent=G.combo||0;const c=G.cnt;
+  $('#hCnt').textContent=c?`完美 ${c.p} · 很好 ${c.g} · 还行 ${c.o} · 漏 ${c.m} · 多打 ${c.x}`:''}
+function notaHTML(list,base,run){return list.map((cells,j)=>cells?`<div class="nb${j===0&&run?' cur':''}"><div class="bl">第 ${base+j+1} 小节${run?'':'（预览）'}</div><div class="bb">${cells.map((k,b)=>`<div class="bt">${cellSVG(k)}<small>${CELLS[k].s}</small></div>`).join('')}</div></div>`:'').join('')}
+function preview(){if(G.run)return;const c=cfg();$('#nota').innerHTML=notaHTML([c.gen(0),c.gen(1)],0,false);$('#hMode').textContent=c.name;$('#hBpm').textContent=c.bpm}
+
+/* ---------- 画布 ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d');let CW=0,CH=0;
+const cvRO=new ResizeObserver(()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;CW=r.width;CH=r.height;cv.width=Math.round(CW*d);cv.height=Math.round(CH*d);cx.setTransform(d,0,0,d,0,0)});cvRO.observe(cv);
+function draw(){
+  if(!CW)return;const w=CW,h=CH,hx=Math.max(64,w*.12),ly=Math.round(h*.5),c=cx,pn=performance.now();
+  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#3e121b');g.addColorStop(1,'#12060a');c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.fillStyle='rgba(255,255,255,.05)';c.fillRect(0,ly-30,w,60);c.textBaseline='middle';
+  const fl=G.flash&&pn-G.flash<90?1:0;
+  c.beginPath();c.arc(hx,ly,28+fl*3,0,7);const hg=c.createRadialGradient(hx-8,ly-8,4,hx,ly,30);hg.addColorStop(0,fl?'#fff':'#faf5ee');hg.addColorStop(1,'#cbbfb2');c.fillStyle=hg;c.fill();
+  c.lineWidth=5;c.strokeStyle='#e0a526';c.stroke();
+  if(!G.run){c.fillStyle='#f6ece6';c.textAlign='center';c.font=`700 ${Math.min(19,w/24)}px ${FONT}`;c.fillText('选好关卡或节奏，按「开始」或空格键',w/2+hx/2,ly-8);
+    c.font=`400 ${Math.min(15,w/30)}px ${FONT}`;c.fillStyle='#cdb6b6';c.fillText('音符滑到左边鼓皮时敲：空格 / F / J，或点这里',w/2+hx/2,ly+20);return}
+  const now=aNow(),bar=G.bars[Math.max(G.cur,0)]||G.bars[0],bpm=bar.bpm,ppb=Math.min(190,Math.max(118,w/4.6)),X=t=>hx+(t-now)*bpm/60*ppb;
+  c.textAlign='left';
+  for(const b of G.bars){const spb=60/b.bpm;if(X(b.start+240/b.bpm)<0)continue;if(X(b.start)>w)break;
+    for(let k=0;k<4;k++){const x=X(b.start+k*spb);if(x<-130||x>w)continue;c.fillStyle=k?'rgba(255,255,255,.14)':'rgba(224,165,38,.8)';c.fillRect(x-(k?.5:1),44,k?1:2,ly-14);
+      if(!k){c.font=`700 13px ${FONT}`;c.fillStyle='#e0a526';c.fillText(`第 ${b.i+1} 小节`,x+5,14)}
+      c.font=`500 13px ${FONT}`;c.fillStyle='rgba(255,240,232,.78)';c.fillText(CELLS[b.cells[k]].s,x+5,32)}}
+  for(let i=Math.max(0,G.ni-40);i<G.notes.length;i++){const n=G.notes[i],x=X(n.t);if(x>w+20)break;if(x<-20||(n.j&&n.j!=='m'))continue;
+    c.beginPath();c.arc(x,ly,15,0,7);
+    if(n.j){c.fillStyle='rgba(150,130,130,.35)';c.fill()}
+    else{const ng=c.createRadialGradient(x-5,ly-6,2,x,ly,16);ng.addColorStop(0,'#ff7a74');ng.addColorStop(.6,'#c4232f');ng.addColorStop(1,'#6d0f19');c.fillStyle=ng;c.fill();c.lineWidth=2;c.strokeStyle=n.o===0?'#e0a526':'rgba(255,255,255,.75)';c.stroke()}
+    c.textAlign='center';c.font=`${n.o?400:800} 14px ${FONT}`;c.fillStyle=n.j?'#7d6a6a':'#f2dcd2';c.fillText(n.sy,x,ly+44);c.textAlign='left'}
+  G.fx=G.fx.filter(f=>{const a=(pn-f.at)/350;if(a>1)return false;c.globalAlpha=1-a;c.lineWidth=4;c.strokeStyle=f.c;c.beginPath();c.arc(hx,ly,30+a*26,0,7);c.stroke();c.globalAlpha=1;return true});
+  const jd=G.jd;if(jd&&pn-jd.at<700){c.globalAlpha=1-(pn-jd.at)/700;c.textAlign='center';c.font=`800 20px ${FONT}`;c.fillStyle=JL[jd.r][1];
+    const ms=jd.dt!=null&&jd.r!=='p'?`  ${jd.dt<0?'早':'晚'} ${Math.round(Math.abs(jd.dt)*1000)}ms`:'';c.fillText(JL[jd.r][0]+ms,Math.max(hx,96),Math.min(h-20,ly+76));c.globalAlpha=1}
+  if(now<G.t0){const k=Math.ceil((G.t0-now)/G.spb0);c.fillStyle='rgba(18,6,10,.55)';c.fillRect(0,0,w,h);c.textAlign='center';c.fillStyle='#e0a526';c.font=`900 72px Archivo,${FONT}`;c.fillText(k,w/2,ly);c.font=`700 15px ${FONT}`;c.fillStyle='#f6ece6';c.fillText('预备',w/2,ly-56)}
+}
+function frame(){
+  requestAnimationFrame(frame);
+  if(G.run){const now=aNow(),t=now-S.off/1000;
+    while(G.ni<G.notes.length){const n=G.notes[G.ni];if(n.j){G.ni++;continue}if(t-n.t>WIN.o){judge(n,'m');G.ni++}else break}
+    let ci=-1;for(let i=G.bars.length-1;i>=0;i--)if(G.bars[i].start<=now){ci=i;break}
+    const b=G.bars[Math.max(ci,0)],bt=ci<0?-1:Math.min(3,Math.floor((now-b.start)*b.bpm/60));
+    if(ci!==G.cur){G.cur=ci;const i=Math.max(ci,0);$('#nota').innerHTML=notaHTML([G.bars[i]?.cells,G.bars[i+1]?.cells],i,true);$('#hBpm').textContent=b.bpm;G.curB=-2}
+    if(bt!==G.curB){G.curB=bt;$$('#nota .nb.cur .bt').forEach((e,i)=>e.classList.toggle('on',i===bt))}
+    const au=G.c.auto,k=G.chk+4,last=G.bars[k-1];
+    if(au&&last&&now>last.start+240/last.bpm+.2){const ns=G.notes.filter(n=>n.bar>=G.chk&&n.bar<k&&n.j),acc=ns.reduce((a,n)=>a+PTS[n.j],0)/(ns.length||1);G.chk=k;
+      if(acc>=90&&G.bpm<au.max){G.bpm=Math.min(au.max,G.bpm+au.step);toast(`最近 4 小节准确率 ${Math.round(acc)}%，提速到 ${G.bpm} BPM`)}}
+    if(G.end&&now>G.end)stopGame(true,true)}
+  kFrame();
+  if(!$('#stage').hidden)draw();
+  if(tab==='metro')drawMetro()}
+
+/* ---------- 结果 ---------- */
+function results(done){
+  const c=G.c,acc=Math.round(G.pts/G.n),lv=done&&c.lv!=null;let stars=0;
+  if(lv){stars=acc>=92?3:acc>=80?2:acc>=60?1:0;if(stars>(S.stars[c.lv]||0)){S.stars[c.lv]=stars;save();renderLv()}}
+  const mean=G.dts.length?G.dts.reduce((a,b)=>a+b,0)/G.dts.length*1000:0,adv=[];
+  if(G.dts.length>4&&Math.abs(mean)>15)adv.push(mean<0?`整体偏早 ${Math.round(-mean)} ms：你在“抢拍”。放松手腕，等节拍器的声音落下来再打。`:`整体偏晚 ${Math.round(mean)} ms：提前抬好鼓棒；如果一直偏晚，去「设置与校准」做一次延迟校准。`);
+  const ks=Object.keys(G.per).filter(k=>G.per[k].c>=4),rate=k=>G.per[k].s/G.per[k].c;
+  if(ks.length>1){const wk=ks.sort((a,b)=>rate(a)-rate(b))[0];if(rate(wk)<95)adv.push(`最需要加强：${CELLS[wk].n}（${Math.round(rate(wk))}%）。去「节奏练习」单独练它，嘴里数“${CELLS[wk].c}”。`)}
+  if(G.cnt.x>3)adv.push(`多打了 ${G.cnt.x} 下：休止的地方也要在心里数，手别动。`);
+  if(!adv.length)adv.push(acc>=92?'非常稳！把速度提高 5 BPM 再挑战一次。':'放慢 10 BPM 多练几遍，准比快更重要。');
+  $('#rT').textContent=lv?(stars?`第 ${c.lv+1} 关通过`:`第 ${c.lv+1} 关还差一点`):'练习小结';
+  $('#rBody').innerHTML=`${lv?`<div class="stars">${'★'.repeat(stars)}<i>${'★'.repeat(3-stars)}</i></div>`:''}<div class="big">${acc}<small>% 准确率</small></div>
+    <div class="rs">完美 ${G.cnt.p} · 很好 ${G.cnt.g} · 还行 ${G.cnt.o} · 漏 ${G.cnt.m} · 多打 ${G.cnt.x} · 最大连击 ${G.maxC}${c.auto?` · 最终 ${G.bpm} BPM`:''}</div><ul>${adv.map(a=>`<li>${a}</li>`).join('')}</ul>`;
+  const next=lv&&stars&&c.lv<LV.length-1;
+  $('#rBtns').innerHTML=`<button class="btn go" data-r="again">再来一次</button>${next?'<button class="btn" data-r="next">下一关</button>':''}<button class="btn ghost" data-r="close">关闭</button>`;
+  $('#res').hidden=false;$('#rBtns button').focus()}
+const closeRes=()=>{$('#res').hidden=true};
+$('#rBtns').addEventListener('click',e=>{const r=e.target.dataset.r;if(!r)return;closeRes();if(r==='kagain'){kStart();return}if(r==='next'){selLv++;renderLv();preview()}if(r!=='close')startGame()});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800)}
+
+/* ---------- 面板 ---------- */
+function renderLv(){$('#lvGrid').innerHTML=LV.map((L,i)=>{const st=S.stars[i]||0,lock=i>0&&!(S.stars[i-1]>=1),u=[...new Set(L.set)];
+  return`<button class="lc${i===selLv?' sel':''}" data-i="${i}"${lock?' disabled':''}><span class="ln">第 ${i+1} 关</span><span class="lt">${L.n}</span><span class="lm">${u.slice(0,4).map(k=>cellSVG(k,52)).join('')}${u.length>4?'…':''}</span><span class="ls">${lock?'完成上一关解锁':'★'.repeat(st)+'☆'.repeat(3-st)} · ${L.bpm} BPM</span></button>`}).join('')}
+$('#lvGrid').addEventListener('click',e=>{const b=e.target.closest('.lc');if(!b||b.disabled)return;stopGame(false);selLv=+b.dataset.i;renderLv();preview();$('#stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
+function renderLib(){$('#lib').innerHTML=ORDER.map(k=>`<button class="pc${k===F.a?' sel':''}" data-k="${k}">${cellSVG(k,70)}<b>${CELLS[k].n}</b><span>${CELLS[k].c}</span></button>`).join('');
+  const c=CELLS[F.a];$('#tip').innerHTML=`<b>${c.n}</b>　数法 <code>${c.c}</code>　${c.tip}`}
+$('#lib').addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;stopGame(false);F.a=b.dataset.k;renderLib();preview()});
+$('#fB').innerHTML='<option value="">不变换</option>'+ORDER.map(k=>`<option value="${k}">${CELLS[k].n}</option>`).join('');$('#fB').value='e';
+const opts=ORDER.map(k=>`<option value="${k}">${CELLS[k].s}</option>`).join('');
+function renderCustom(){const n=+$('#cN').value;$('#cGrid').innerHTML=C.map((r,i)=>`<div class="cr${i>=n?' off':''}"><b>第 ${i+1} 小节</b>${r.map((k,b)=>`<div class="cs">${cellSVG(k,64)}<select data-r="${i}" data-b="${b}" aria-label="第${i+1}小节第${b+1}拍">${opts}</select></div>`).join('')}</div>`).join('');
+  $$('#cGrid select').forEach(s=>s.value=C[s.dataset.r][s.dataset.b])}
+$('#cGrid').addEventListener('change',e=>{const s=e.target;C[s.dataset.r][s.dataset.b]=s.value;renderCustom();preview()});
+const PRE=[['前八后十六入门',[['e','e','e','e'],['es','es','es','es'],['e','es','e','es'],['es','es','es','q']]],
+  ['十六分组合',[['s','s','s','s'],['es','se','es','se'],['syn','syn','s','q'],['se','es','syn','q']]],
+  ['切分与反拍',[['q','off','q','off'],['e','syn','e','syn'],['de','de','sd','sd'],['off','off','r16','q']]]];
+$('#cPre').innerHTML=PRE.map((p,i)=>`<button class="btn ghost" data-p="${i}">预设：${p[0]}</button>`).join('')+'<button class="btn ghost" data-p="r">随机生成</button>';
+$('#cPre').addEventListener('click',e=>{const p=e.target.dataset.p;if(p==null)return;stopGame(false);C=p==='r'?C.map(r=>r.map(()=>ORDER[Math.random()*ORDER.length|0])):PRE[p][1].map(r=>r.slice());renderCustom();preview()});
+['#fB','#fN','#fBpm','#fAuto','#fStep','#fMax','#cBpm'].forEach(s=>$(s).addEventListener('change',()=>{stopGame(false);preview()}));
+$('#cN').addEventListener('change',()=>{stopGame(false);renderCustom();preview()});
+
+/* ---------- 节拍器 ---------- */
+const M={run:false,bpm:clampB(S.mbpm,100),beats:4,sub:'q',acc:true,q:[]};
+const tname=b=>b<60?'慢板 Largo':b<76?'柔板 Adagio':b<108?'行板 Andante':b<120?'中板 Moderato':b<156?'快板 Allegro':b<176?'活泼 Vivace':'急板 Presto';
+function setBpm(v){M.bpm=Math.min(260,Math.max(30,Math.round(v)));$('#mBpm').textContent=M.bpm;$('#mRange').value=M.bpm;$('#mName').textContent=tname(M.bpm);$('#wt').setAttribute('y',58+(M.bpm-30)/230*130);S.mbpm=M.bpm;save()}
+function readM(){M.beats=+$('#mBeats').value;M.sub=$('#mSub').value;M.acc=$('#mAcc').checked;S.snd=$('#mSnd').value;M.tr=$('#mTr').checked;M.trE=Math.max(1,+$('#mTrE').value||4);M.trS=Math.max(1,+$('#mTrS').value||5);M.trM=+$('#mTrM').value||160;
+  M.gap=$('#mGap').checked;M.gp=Math.max(1,+$('#mGp').value||3);M.gm=Math.max(1,+$('#mGm').value||1);if(M.b>=M.beats)M.b=0;$('#lights').innerHTML='<i></i>'.repeat(M.beats);save()}
+function startMetro(){stopGame(false);kStop(false);A();readM();Object.assign(M,{run:true,nt:ac.currentTime+.1,b:0,bar:0,k:0,q:[],lit:-1});M.timer=setInterval(mSched,25);mSched();$('#mGo').textContent='停止';$('#mGo').classList.add('on')}
+function stopMetro(){if(!M.run)return;M.run=false;clearInterval(M.timer);$('#mGo').textContent='开始';$('#mGo').classList.remove('on');$$('#lights i').forEach(i=>i.className='');$('#mStat').textContent=''}
+function mSched(){while(M.nt<ac.currentTime+.12){const spb=60/M.bpm,mute=M.gap&&M.bar%(M.gp+M.gm)>=M.gp;
+  if(!mute){click(M.nt,M.b===0&&M.acc?2:1);CELLS[M.sub].on.forEach(o=>{if(o>0)click(M.nt+o*spb,0)})}
+  M.q.push({t:M.nt,b:M.b,k:M.k,bar:M.bar,mute,spb});if(M.q.length>12)M.q.shift();
+  M.nt+=spb;M.k++;if(++M.b>=M.beats){M.b=0;M.bar++;if(M.tr&&M.bar%M.trE===0&&M.bpm<M.trM)setBpm(Math.min(M.trM,M.bpm+M.trS))}}}
+function drawMetro(){let ang=0;
+  if(M.run&&ac){const now=aNow();let e=null;for(const q of M.q)if(q.t<=now)e=q;
+    if(e){if(!RM)ang=24*Math.cos(Math.PI*(e.k+(now-e.t)/e.spb));
+      if(M.lit!==e.k){M.lit=e.k;$$('#lights i').forEach((d,i)=>d.className=i===e.b?(e.mute?'mute':i===0&&M.acc?'acc':'on'):'');$('#mStat').textContent=e.mute?'静音中，心里继续数！':`第 ${e.bar+1} 小节 · 第 ${e.b+1} 拍`}}}
+  $('#arm').setAttribute('transform',`rotate(${ang.toFixed(2)} 120 246)`)}
+let taps=[];
+$('#mTap').addEventListener('pointerdown',()=>{A();click(ac.currentTime,1);const t=performance.now();if(taps.length&&t-taps.at(-1)>2000)taps=[];taps.push(t);if(taps.length>6)taps.shift();if(taps.length>1)setBpm(60000*(taps.length-1)/(taps.at(-1)-taps[0]))});
+$('#mGo').addEventListener('click',()=>M.run?stopMetro():startMetro());
+$$('#p-metro .rnd').forEach(b=>b.addEventListener('click',()=>setBpm(M.bpm+ +b.dataset.d)));
+$('#mRange').addEventListener('input',e=>setBpm(+e.target.value));
+$('#mBeats').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<option${n===4?' selected':''}>${n}</option>`).join('');
+$('#mSub').innerHTML=ORDER.map(k=>`<option value="${k}">${k==='q'?'无（只响拍点）':CELLS[k].n}</option>`).join('');
+$('#mSnd').value=S.snd;
+$$('#p-metro select,#p-metro input:not([type=range])').forEach(el=>el.addEventListener('change',readM));
+$('#ticks').innerHTML=Array.from({length:11},(_,i)=>{const y=66+i*16;return`<line x1="104" x2="110" y1="${y}" y2="${y}"/><line x1="130" x2="136" y1="${y}" y2="${y}"/>`}).join('');
+
+/* ---------- 设置与校准 ---------- */
+function updOff(){$('#off').value=S.off;$('#offV').textContent=S.off;$('#offHint').textContent=S.off?`延迟补偿 ${S.off} ms`:'未做延迟校准'}
+$('#off').addEventListener('input',e=>{S.off=+e.target.value;updOff();save()});
+$('#vol').value=S.vol;$('#cvol').value=S.cvol;
+$('#vol').addEventListener('input',e=>{S.vol=+e.target.value;if(master)master.gain.value=S.vol;save()});
+$('#cvol').addEventListener('input',e=>{S.cvol=+e.target.value;save()});
+$('#guide').checked=S.guide;$('#guide').addEventListener('change',e=>{S.guide=e.target.checked;save()});
+const CAL={run:false};
+$('#calGo').addEventListener('click',()=>{stopGame(false);stopMetro();kStop(false);A();const spb=60/90,t0=ac.currentTime+.6;CAL.clicks=[];
+  for(let i=0;i<16;i++){CAL.clicks.push(t0+i*spb);click(t0+i*spb,i%4?1:2)}CAL.taps=[];CAL.run=true;$('#calMsg').textContent='先听 4 下，然后跟着敲……';
+  clearTimeout(CAL.to);CAL.to=setTimeout(calEnd,(.6+16*spb+.6)*1000)});
+function calTap(){CAL.taps.push(aNow());$('#calMsg').textContent=`已敲 ${CAL.taps.length} 下`}
+function calEnd(){CAL.run=false;const ds=CAL.taps.map(t=>{let bd=9;CAL.clicks.forEach((c,i)=>{if(i>=4&&Math.abs(t-c)<Math.abs(bd))bd=t-c});return bd}).filter(d=>Math.abs(d)<.25).sort((a,b)=>a-b);
+  if(ds.length<6){$('#calMsg').textContent='有效敲击太少，请再试一次。';return}
+  S.off=Math.round(ds[ds.length>>1]*1000);save();updOff();$('#calMsg').textContent=`完成：你的敲击平均${S.off>=0?'晚':'早'} ${Math.abs(S.off)} ms，已自动补偿。`}
+$('#calPad').addEventListener('pointerdown',e=>{e.preventDefault();if(CAL.run)calTap()});
+let rs=0;$('#reset').addEventListener('click',e=>{if(!rs){rs=1;e.target.textContent='再点一次确认清除';setTimeout(()=>{rs=0;e.target.textContent='清除闯关进度'},3000);return}
+  rs=0;S.stars={};save();selLv=0;renderLv();e.target.textContent='已清除'});
+
+/* ---------- 输入与标签 ---------- */
+const TABS=['kit','levels','free','custom','metro','setup'];
+function show(t){if(!TABS.includes(t))t='kit';if(t!==tab){stopGame(false);kStop(false)}tab=t;
+  $$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));TABS.forEach(x=>$('#p-'+x).hidden=x!==t);
+  const st=['levels','free','custom'].includes(t);$('#stage').hidden=!st;if(st){mode={type:t==='levels'?'level':t};preview()}}
+$$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.tab}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$('#go').addEventListener('click',()=>G.run?stopGame(true):startGame());
+const tapIn=e=>{e.preventDefault();G.run?hit():startGame()};
+$('#fig').addEventListener('pointerdown',tapIn);$('#pad').addEventListener('pointerdown',tapIn);
+addEventListener('keydown',e=>{
+  if(!$('#res').hidden){if(e.code==='Escape')closeRes();return}
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!G.run&&!KG.run)return;
+  if(tab==='kit'){
+    if(e.code==='Escape'){kStop(true);return}
+    if(e.code==='Enter'){e.preventDefault();KG.run?kStop(true):kStart();return}
+    const d=CODE2D[e.code];if(!d)return;e.preventDefault();A();
+    if(KG.run)kHit(d);else{DS[d](ac.currentTime);flashDr(d);kInfo(d)}return}
+  const hitKey=['Space','KeyF','KeyJ','KeyD','KeyK'].includes(e.code);
+  if(e.code==='Escape'){if(G.run)stopGame(true);stopMetro();return}
+  if(!hitKey)return;
+  if(G.run){e.preventDefault();hit()}
+  else if(CAL.run){e.preventDefault();calTap()}
+  else if(e.code==='Space'){if(tab==='metro'){e.preventDefault();M.run?stopMetro():startMetro()}else if(!$('#stage').hidden){e.preventDefault();startGame()}}});
+
+/* ---------- 架子鼓教学 ---------- */
+const DR=['C','R','H','T1','T2','S','F','K','P'];
+const KIT={
+  C:{n:'吊镲',s:'吊镲',e:'Crash',k:'R',c:'KeyR',l:'右手',y:40,x:1,t:'段落开头的“哗——”，常和底鼓一起打。'},
+  R:{n:'叮叮镲',s:'叮叮镲',e:'Ride',k:'U',c:'KeyU',l:'右手',y:50,x:1,t:'在右上方，副歌里常代替踩镲打持续的节奏。'},
+  H:{n:'踩镲',s:'踩镲',e:'Hi-hat',k:'J',c:'KeyJ',l:'右手（交叉到左边）',y:45,x:1,t:'左脚踩住是闭镲“嚓”；谱上带 o 是开镲，左脚松开。'},
+  T1:{n:'高音嗵鼓',s:'高嗵',e:'Tom 1',k:'T',c:'KeyT',l:'双手',y:55,t:'装在底鼓上方偏左，过门常从这里开始往右走。'},
+  T2:{n:'中音嗵鼓',s:'中嗵',e:'Tom 2',k:'Y',c:'KeyY',l:'双手',y:60,t:'在高嗵右边，声音更低一些。'},
+  S:{n:'军鼓',s:'军鼓',e:'Snare',k:'F',c:'KeyF',l:'左手',y:65,t:'夹在两腿之间，流行和摇滚里第 2、4 拍的“啪”。'},
+  F:{n:'落地嗵鼓',s:'落地嗵',e:'Floor tom',k:'H',c:'KeyH',l:'右手',y:75,t:'立在右腿旁边的地上，最低沉的嗵鼓。'},
+  K:{n:'底鼓',s:'底鼓',e:'Kick',k:'空格',c:'Space',l:'右脚',y:85,t:'最大的鼓，右脚踩踏板“咚”，谱上在五线谱最下面一格。'},
+  P:{n:'踩镲踏板',s:'踩镲脚',e:'Hi-hat pedal',k:'V',c:'KeyV',l:'左脚',y:95,x:1,t:'左脚踩下踩镲踏板“哧”，谱上在五线谱下方；爵士里常在 2、4 拍。'}
+};
+const CODE2D={KeyB:'K'};DR.forEach(d=>CODE2D[KIT[d].c]=d);
+function tomS(t,f){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+.3);g.gain.setValueAtTime(.8,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g).connect(master);o.start(t);o.stop(t+.5);noise(t,.03,.15,'bandpass',f*4)}
+const DS={
+  K:t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(master);o.start(t);o.stop(t+.45);noise(t,.02,.25,'lowpass',1500)},
+  S:snare,H:t=>noise(t,.05,.3,'highpass',7000),O:t=>noise(t,.35,.25,'highpass',6500),
+  C:t=>{noise(t,1.4,.35,'highpass',4500);noise(t,.5,.2,'bandpass',8000)},
+  R:t=>{noise(t,.5,.12,'highpass',8000);tone(t,5200,.4,.05,'triangle');tone(t,3400,.3,.04,'sine')},
+  T1:t=>tomS(t,240),T2:t=>tomS(t,180),F:t=>tomS(t,115),
+  P:t=>{noise(t,.04,.22,'highpass',5000);noise(t,.03,.1,'bandpass',900)},
+  G:t=>{noise(t,.08,.11,'highpass',1800);tone(t,190,.05,.07,'triangle')}};
+const sk=n=>n.ch==='o'?'O':n.ch==='g'?'G':n.d;
+const barL=p=>Object.values(p).some(r=>r.length>16)?24:16;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pp=str=>{const p={};str.split(' ').forEach(x=>{const[a,b]=x.split(':');p[a]=b});return p};
+const RAW=[
+  {id:'tour',name:'嗵鼓环游（认识鼓位）',bpm:80,desc:'先认识鼓的位置：军鼓、三个嗵鼓依次出场，再到镲片和底鼓。建议先用「听示范」，看哪个鼓在发光。',
+   P:{a:'S:x---x---x---x---',b:'T1:x---x---x---x---',c:'T2:x---x---x---x---',d:'F:x---x---x---x---',e:'S:x-x------------- T1:----x-x--------- T2:--------x-x----- F:------------x-x-',f:'C:x--------------- K:x---------------',g:'H:x-x-x-x-x-x-x-x- K:x---x---x---x---',h:'R:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-------'},
+   S:[['军鼓到嗵鼓','a b c d','从左往右：军鼓 → 高嗵 → 中嗵 → 落地嗵，每拍一下。'],['八分绕鼓','e e e f','每个鼓打两下再移到右边一个，最后吊镲和底鼓一起。'],['镲片与底鼓','g g h f','先踩镲配底鼓，再把右手换到右上方的叮叮镲。']]},
+  {id:'rock',name:'第一首摇滚',bpm:117,desc:'最常见的摇滚八分节奏：踩镲打八分，军鼓在 2、4 拍，底鼓在 1、3 拍。原速 117，可以先降到 90 左右。',
+   P:{i:'C:x--------------- H:--x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-------',A:'H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-------',B:'H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-x-----',f:'H:x-x-x-x--------- S:----x---xxxx---- T1:------------xx-- F:--------------xx K:x---------------',c:'C:x--------------- R:--x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-x-----',r:'R:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-x-----',e:'C:x--------------- K:x---------------'},
+   S:[['前奏','i A','吊镲和底鼓一起开场，然后右手回到踩镲。'],['主歌','A A A B A A A f','踩镲八分不停，军鼓在 2、4 拍。第 8 小节是过门：军鼓十六分 → 高嗵 → 落地嗵。'],['副歌','c r r r r r r f','右手换到叮叮镲，底鼓多了第 3 拍后半拍。'],['结尾','e','吊镲加底鼓，干净收尾。']]},
+  {id:'ballad',name:'晚风慢歌',bpm:76,desc:'慢歌律动，底鼓里藏着你练过的「前八后十六」：咚——咚咚。',
+   P:{A:'H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-xx----',o:'H:x-x-x-x-x-x-x-o- S:----x-------x--- K:x-------x-xx----',B:'H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-xx----x-xx----',f:'H:x-x-x-x--------- S:----x----------- T1:--------x-xx---- F:------------x-xx K:x---------------',c:'C:x--------------- R:--x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-xx----',r:'R:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-xx----x-xx----',e:'C:x--------------- K:x---------------'},
+   S:[['前奏','A o','底鼓第 3 拍是前八后十六：咚——咚咚。'],['主歌','A A A o A B A f','谱上带 o 的踩镲是开镲：左脚松开，下一拍再踩紧。过门用嗵鼓打前八后十六。'],['副歌','c r r r r r r f','右手去叮叮镲，底鼓第 1、3 拍都是前八后十六。'],['尾声','e','']]},
+  {id:'disco',name:'霓虹迪斯科',bpm:120,desc:'底鼓每拍一下（四踩），开镲落在每拍的后半拍，是练手脚配合的好曲子。',
+   P:{i:'C:x--------------- H:--o---o---o---o- K:x---x---x---x---',A:'H:x-o-x-o-x-o-x-o- S:----x-------x--- K:x---x---x---x---',B:'H:x-o-x-o-x-o-x-o- S:----x-------x-x- K:x---x---x---x---',c:'C:x--------------- H:--o-x-o-x-o-x-o- S:----x-------x--- K:x---x---x---x---',f:'H:x-o-x-o--------- S:--------x-x-xxxx K:x---x---x---x---',e:'C:x--------------- K:x---------------'},
+   S:[['前奏','i i','先只有底鼓和开镲：咚 嚓 咚 嚓。'],['主歌','A A A B A A A f','加上军鼓 2、4 拍；脚一直不停。'],['副歌','c A A B c A A f','每四小节一次吊镲。'],['结尾','e','']]},
+  {id:'funk',name:'放克小课（进阶）',bpm:96,desc:'踩镲十六分不停，军鼓和底鼓交错出现。这是迈向高手的一课，先用 60–70 BPM 练。',
+   P:{A:'H:xxxxxxxxxxxxxxxx S:----x--x-x--x--- K:x-x-------x--x--',B:'H:xxxxxxxxxxxxxxxx S:----x-------x--- K:x--x--x---x-----',f:'H:xxxxxxxx-------- S:----x----------- T1:--------xx------ T2:----------xx---- F:------------xxxx K:x---------------',e:'C:x--------------- K:x---------------'},
+   S:[['律动 A','A A A B','踩镲十六分保持均匀，军鼓多了几下反拍。'],['律动 B','B B A f','过门从高嗵一路走到落地嗵。'],['结尾','e','']]}
+];
+const j=(...a)=>a.join('');
+const CE='C:x--------------- K:x---------------';
+RAW.push(
+  {id:'swing',g:'风格练习曲',name:'爵士摇摆 Swing',bpm:120,desc:'右手在叮叮镲上打“叮——叮嗒叮”的摇摆节奏，左脚在 2、4 拍踩踩镲。每拍分成三份（三连音），所以谱上有“3”。',
+   P:{A:`R:${j('x-----','x---x-','x-----','x---x-')} P:${j('------','x-----','------','x-----')}`,
+      B:`R:${j('x-----','x---x-','x-----','x---x-')} P:${j('------','x-----','------','x-----')} S:${j('------','----x-','------','----x-')}`,
+      C:`R:${j('x-----','x---x-','x-----','x---x-')} P:${j('------','x-----','------','x-----')} S:${j('----x-','------','----x-','------')} K:${j('------','------','------','----x-')}`,
+      f:`S:${j('x-x-x-','x-x-x-','------','------')} T1:${j('------','------','x-x-x-','------')} F:${j('------','------','------','x-x-x-')}`,e:CE},
+   S:[['基本律动','A A A A','只有叮叮镲和左脚：叮——叮嗒叮，踩镲脚在 2、4 拍“哧”。'],['军鼓伴奏','B B C C','左手在三连音的最后一份轻轻点军鼓，爵士里叫 comping。'],['三连音过门','A f','军鼓三连音两拍，再到高嗵、落地嗵。'],['结尾','e','']]},
+  {id:'shuffle',g:'风格练习曲',name:'布鲁斯 Shuffle',bpm:96,desc:'12 小节布鲁斯。每拍分三份，踩镲打第 1 和第 3 份：“哒—哒 哒—哒”，这就是 shuffle 的摇摆感。',
+   P:{A:`H:${'x---x-'.repeat(4)} S:${j('------','x-----','------','x-----')} K:${j('x-----','------','x-----','------')}`,
+      B:`H:${'x---x-'.repeat(4)} S:${j('------','x-----','------','x-----')} K:${j('x---x-','------','x---x-','------')}`,
+      f:`S:${j('x-x-x-','x-x-x-','------','------')} T1:${j('------','------','x-x-x-','------')} F:${j('------','------','------','x-x-x-')} K:${j('x-----','------','------','------')}`,e:CE},
+   S:[['12 小节布鲁斯','A A A A B B A A B A A f','第 5、6、9 小节底鼓多了三连音最后一份：咚—咚。'],['结尾','e','']]},
+  {id:'six8',g:'风格练习曲',name:'三连音情歌（12/8 感觉）',bpm:60,desc:'很多慢情歌用这种“每拍三下”的律动，听起来像摇篮一样摇摆。',
+   P:{A:`H:${'x-x-x-'.repeat(4)} S:${j('------','x-----','------','x-----')} K:${j('x-----','------','x---x-','------')}`,
+      B:`H:${'x-x-x-'.repeat(4)} S:${j('------','x-----','------','x-----')} K:${j('x-----','--x---','x-----','--x---')}`,
+      f:`H:${j('x-x-x-','x-x-x-','------','------')} S:${j('------','x-----','x-x-x-','------')} F:${j('------','------','------','x-x-x-')} K:${j('x-----','------','------','------')}`,
+      c:`C:${j('x-----','------','------','------')} R:${j('--x-x-','x-x-x-','x-x-x-','x-x-x-')} S:${j('------','x-----','------','x-----')} K:${j('x-----','------','x---x-','------')}`,
+      r:`R:${'x-x-x-'.repeat(4)} S:${j('------','x-----','------','x-----')} K:${j('x-----','------','x---x-','------')}`,e:CE},
+   S:[['主歌','A A A B A A A f','踩镲每拍三下“1 la li”，军鼓在 2、4 拍。'],['副歌','c r r r r r r f','右手换到叮叮镲。'],['尾声','e','']]},
+  {id:'cnpop',g:'风格练习曲',name:'中国风流行',bpm:76,desc:'抒情的中国风流行律动：底鼓用附点和前八后十六制造推动感。',
+   P:{A:'H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x--x----x-x-----',B:'H:x-x-x-x-x-x-x-o- S:----x-------x--- K:x--x----x-xx----',
+      f:'H:x-x-x-x--------- S:----x---xx------ T1:----------xx---- T2:------------xx-- F:--------------xx K:x---------------',
+      c:'C:x--------------- R:--x-x-x-x-x-x-x- S:----x-------x--- K:x--x----x-xx----',r:'R:x-x-x-x-x-x-x-x- S:----x-------x--- K:x--x----x-xx----',e:CE},
+   S:[['前奏','A A','底鼓第 1 拍是附点节奏：咚——咚。'],['主歌','A A A B A A A f','第 4 小节最后开镲，第 8 小节十六分过门从军鼓一路下到落地嗵。'],['副歌','c r r r r r r f','底鼓第 3 拍变成前八后十六。'],['尾声','e','']]},
+  {id:'rnb',g:'风格练习曲',name:'华语 R&B 慢歌',bpm:84,desc:'R&B 的味道来自 ghost note（轻音）：括号里的军鼓要非常轻，和 2、4 拍的重音拉开音量差。',
+   P:{A:'H:x-x-x-x-x-x-x-o- S:----x--g-g--x--- K:x-----x---x--x--',B:'H:x-x-x-x-x-x-x-x- S:----x-g---g-x--g K:x--x---x--x-----',
+      f:'H:x-x-x-x--------- S:----x---gxgx---- T1:------------x--- F:--------------x- K:x---------------',
+      c:'C:x--------------- R:--x-x-x-x-x-x-x- S:----x--g-g--x--- K:x-----x---x--x--',r:'R:x-x-x-x-x-x-x-x- S:----x--g-g--x--- K:x-----x---x--x--',e:CE},
+   S:[['主歌','A A A B A A A f','左手轻音用手腕轻轻一点，鼓棒离鼓面只抬 2–3 厘米。'],['副歌','c r r r r r r f','右手换到叮叮镲，轻音保持不变。'],['尾声','e','']]},
+  {id:'bossa',g:'风格练习曲',name:'波萨诺瓦 Bossa Nova',bpm:120,desc:'巴西风格：左手的军鼓代表“边击”（鼓棒横放敲鼓边），两小节一组循环；底鼓“咚——咚咚”。',
+   P:{A:'H:x-x-x-x-x-x-x-x- S:x-----x-----x--- K:x--xx---x--xx---',B:'H:x-x-x-x-x-x-x-x- S:----x-----x----- K:x--xx---x--xx---',e:CE},
+   S:[['律动','A B A B A B A B','两小节边击合起来是一条“克拉维”节奏，记住它的形状。'],['尾声','e','']]},
+  {id:'reggae',g:'风格练习曲',name:'雷鬼 One Drop',bpm:76,desc:'第 1 拍什么都不打，底鼓和军鼓一起落在第 3 拍，是雷鬼最有名的律动。',
+   P:{A:'H:x-x-x-x-x-x-x-x- S:--------x------- K:--------x-------',B:'H:x-xxx-xxx-xxx-xx S:--------x------- K:--------x-------',f:'H:x-x-x-x--------- S:--------x-x-x-xx K:--------x-------',e:CE},
+   S:[['律动','A A A B A A A f','忍住第 1 拍不踩底鼓，心里数拍子。'],['结尾','e','']]}
+);
+const A_EX=['x---x---x---x---','x-------x-------','x-x-----x-x-----','x-------x-x-----','x---------x-----','x-----x---x-----','x-x---x---x-----','x-x---x---x---x-',
+  'x-x---x-x-x---x-','x-----x---------','--x---x-x-------','--x---x---x---x-','x--x----x--x----','xx------xx------','x-xx----x-xx----','xxx-----xxx-----',
+  'xx-x----xx-x----','x--x--x-x-------','x--x--x---x-----','x-x----xx-------','x--x---xx-x-----','x--x---x-xx-----','x--x---xx--x---x','xx----xx--x-----',
+  'xx----xx--xx----','x--x-x-xx-x---x-','xxx---xx-xxx----','x-xx-x-x-xxx--x-','xx-x---x-xx--x--','xx-x---x-xx--x-x','-xxx-x-x-xxx----','-xxx-x-x-xxx-x-x'];
+RAW.push({id:'courseA',g:'我的鼓课',name:'鼓课 A · 节奏读谱 32 条',bpm:70,desc:'来自你的鼓课讲义 A：32 条单行节奏，全部用军鼓（F 键）打。在「段落」里选一条循环练，也可以选「整首」连着考自己。按讲义图片转录，如有出入以讲义为准。',
+  P:Object.fromEntries(A_EX.map((s,i)=>['a'+i,'S:'+s])),S:A_EX.map((s,i)=>[`A${i+1}`,'a'+i,`第 ${i+1} 条：只用军鼓（F 键），嘴里数“1 e & a”，先听示范再跟着打。`])});
+const B_EX=[
+  ['八分律动','H:x-x-x-x-x-x-x-x- S:----x-------x---','八分踩镲，军鼓在 2、4 拍。右手踩镲，左手军鼓。'],
+  ['八分律动（重复）','H:x-x-x-x-x-x-x-x- S:----x-------x---','同 B1，练稳后加快 5 BPM。'],
+  ['反拍开镲','H:x-o-x-o-x-o-x-o- S:----x-------x---','原谱的 ⊗ 记成开镲 o：反拍时左脚松开踩镲，正拍再踩紧。'],
+  ['反拍变化音色','H:x-x-x-x-x-x-x-x- S:----x-------x---','原谱反拍是实心菱形符头，按老师要求的打法（比如镲帽）；这里按普通踩镲判定。'],
+  ['十六分单手','H:xxxxxxxxxxxxxxxx S:----x-------x---','十六分踩镲全用右手 RRRR，军鼓在 2、4 拍。'],
+  ['十六分单手（重复）','H:xxxxxxxxxxxxxxxx S:----x-------x---','同 B5，熟练后试着改成 RLRL 交替。'],
+  ['十六分双手 RLRL','H:xxxx-xxxxxxx-xxx S:----x-------x---','双手 RLRL：第 2、4 拍的第一下由左手打军鼓，代替踩镲。'],
+  ['十六分 + 开镲','H:xxxo-xxoxxxo-xxo S:----x-------x---','每拍最后一个十六分开镲（⊗ 记成 o）。'],
+  ['前十六后八 + 开镲','H:xxo--xo-xxo--xo- S:----x-------x---','每拍“哒哒嚓——”，八分音符那下开镲。'],
+  ['前八后十六踩镲','H:x-xxx-xxx-xxx-xx S:----x-------x---','踩镲打前八后十六：嚓——嚓嚓。'],
+  ['Ghost Note ①','H:x-xxx-xxx-xxx-xx S:-gg-x-gg-gg-x-gg','括号里的军鼓是轻音，要非常轻；重音只在 2、4 拍。'],
+  ['Ghost Note ②','H:x-xxx-xxx-xxx-xx S:-gg-xg-g-gg-xg-g','注意第 2、4 拍后面轻音的位置变了。'],
+  ['Ghost Note ③','H:x-xxx-xxx-xxx-xx S:-gggxggg-gggxggg','空着的十六分都填上轻音，拉开重音和轻音的音量差。'],
+  ['Half-time Shuffle',`H:${'x-xx-x'.repeat(4)} S:${j('------','x-----','------','x-----')}`,'每拍分 6 份（十六分三连音），踩镲打每组三连音的第 1、3 个。'],
+  ['Shuffle + 轻音',`H:${'x-xx-x'.repeat(4)} S:${j('-g--g-','xg--g-','-g--g-','xg--g-')}`,'三连音中间那一下左手轻点军鼓，2、4 拍重音。'],
+  ['十六分三连音',`H:${j('xxxxxx','x-xxxx','xxxxxx','x-xxxx')} S:${j('------','x-----','------','x-----')}`,'每拍 6 下，原谱高低两种 × 表示左右手交替；第 2、4 拍左手打军鼓。'],
+  ['复合跳 RLRR LRLL','H:x-xx-x--x-xx-x-- S:-g--x-gg-g--x-gg','右手踩镲，左手打军鼓轻音；第 2、4 拍左手重音。'],
+  ['复合跳 RLRR LRLL（踩镲）','H:xxxx-xxxxxxx-xxx S:----x-------x---','同样的手顺全打在踩镲上（原谱高低 × 是左右手），第 2、4 拍左手打军鼓。'],
+  ['复合跳 RLLR LRRL','H:x--x-xx-x--x-xx- S:-gg-x--g-gg-x--g','右手踩镲，左手轻音；两个 L 连在一起，要均匀。'],
+  ['复合跳 RLLR LRRL（踩镲）','H:xxxx-xxxxxxx-xxx S:----x-------x---','同 B19 的手顺全打在踩镲上，第 2、4 拍左手打军鼓。'],
+  ['六连音 RLRRLL',`H:${j('x-xx--','--xx--','x-xx--','--xx--')} S:${j('-g--gg','xg--gg','-g--gg','xg--gg')}`,'每拍 6 下，手顺 R L R R L L；第 2、4 拍右手打军鼓重音。'],
+  ['六连音 RLRLRR LRLRLL',`H:${j('x-x-xx','-x-x--','x-x-xx','-x-x--')} S:${j('-g-g--','x-g-gg','-g-g--','x-g-gg')}`,'先慢速把手顺念出来再打。']];
+RAW.push({id:'courseB',g:'我的鼓课',name:'鼓课 B · 律动 22 条',bpm:80,desc:'来自你的鼓课讲义 B：八分和十六分律动、开镲、Ghost Note、Shuffle、复合跳和六连音。原谱的 ⊗ 记成开镲，括号里的军鼓是轻音。按讲义图片转录，如有出入以讲义为准。',
+  P:Object.fromEntries(B_EX.map((b,i)=>['b'+i,b[1]])),S:B_EX.map((b,i)=>[`B${i+1} ${b[0]}`,'b'+i,b[2]])});
+const GV=[
+  ['摇滚八分','H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-------','最基础的律动，几乎所有流行歌都从它变化出来。'],
+  ['底鼓加第 3 拍后半拍','H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-x-----','底鼓“咚——咚咚”，副歌里最常见。'],
+  ['底鼓加第 2 拍后半拍','H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-----x-x-------','底鼓提前到第 2 拍后半拍，推动感更强。'],
+  ['底鼓前八后十六','H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-xx----','第 3 拍底鼓是前八后十六。'],
+  ['底鼓附点','H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x--x----x-------','第 1 拍底鼓附点“咚——咚”。'],
+  ['四分踩镲慢歌','H:x---x---x---x--- S:----x-------x--- K:x-------x-x-----','慢歌常用，踩镲每拍一下，留出空间。'],
+  ['十六分单手','H:xxxxxxxxxxxxxxxx S:----x-------x--- K:x-------x-x-----','右手十六分，速度别太快。'],
+  ['十六分双手','H:xxxx-xxxxxxx-xxx S:----x-------x--- K:x-------x-x-----','双手 RLRL，左手到 2、4 拍去军鼓。'],
+  ['反拍开镲','H:x-o-x-o-x-o-x-o- S:----x-------x--- K:x-------x-------','反拍开镲，正拍踩紧。'],
+  ['迪斯科四踩','H:x-o-x-o-x-o-x-o- S:----x-------x--- K:x---x---x---x---','底鼓每拍一下。'],
+  ['半拍律动 Half-time','H:x-x-x-x-x-x-x-x- S:--------x------- K:x-----x---x-----','军鼓只在第 3 拍，感觉速度减半。'],
+  ['嘻哈 Boom-bap','H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x------x--x-----','底鼓落在十六分的“a”上，慵懒的律动。'],
+  ['放克','H:xxxxxxxxxxxxxxxx S:----x--x-x--x--- K:x-x-------x--x--','军鼓和底鼓交错，踩镲十六分不停。'],
+  ['轻音律动','H:x-x-x-x-x-x-x-x- S:----x--g-g--x--g K:x-----x---x-----','括号里的军鼓非常轻。'],
+  ['叮叮镲副歌','R:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-x-----','右手换到叮叮镲，副歌更开阔。'],
+  ['落地嗵律动','F:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-----x---x-----','右手在落地嗵上打八分，声音厚重。'],
+  ['朋克快歌','H:x-x-x-x-x-x-x-x- S:--x---x---x---x- K:x---x---x---x---','底鼓在正拍、军鼓在反拍，通常很快。'],
+  ['雷鬼 One Drop','H:x-x-x-x-x-x-x-x- S:--------x------- K:--------x-------','第 1 拍空着，底鼓军鼓一起在第 3 拍。'],
+  ['Shuffle',`H:${'x---x-'.repeat(4)} S:${j('------','x-----','------','x-----')} K:${j('x-----','------','x-----','------')}`,'每拍三份，打第 1、3 份。'],
+  ['半拍 Shuffle',`H:${'x-xx-x'.repeat(4)} S:${j('-g--g-','-g--g-','xg--g-','-g--g-')} K:${j('x-----','----x-','------','------')}`,'军鼓重音只在第 3 拍，三连音中间是轻音。'],
+  ['爵士 Swing',`R:${j('x-----','x---x-','x-----','x---x-')} P:${j('------','x-----','------','x-----')} S:${j('------','----x-','------','----x-')}`,'叮——叮嗒叮，左脚 2、4 拍。'],
+  ['12/8 三连音',`H:${'x-x-x-'.repeat(4)} S:${j('------','x-----','------','x-----')} K:${j('x-----','------','x---x-','------')}`,'每拍三下，慢情歌常用。'],
+  ['波萨诺瓦',['H:x-x-x-x-x-x-x-x- S:x-----x-----x--- K:x--xx---x--xx---','H:x-x-x-x-x-x-x-x- S:----x-----x----- K:x--xx---x--xx---'],'两小节一组，军鼓代表边击。']];
+const GP={};GV.forEach((g,i)=>[].concat(g[1]).forEach((p,k)=>GP[`v${i}_${k}`]=p));
+RAW.push({id:'grooves',g:'节奏型库',name:'常见律动 23 例',bpm:90,desc:'从摇滚、流行到放克、爵士、拉丁的常见律动，每例是一个段落，选一个循环练。',
+  P:GP,S:GV.map((g,i)=>[`${i+1}. ${g[0]}`,[].concat(g[1]).map((_,k)=>`v${i}_${k}`).join(' '),g[2]])});
+const FV=[
+  ['军鼓四分','H:x-x-x-x--------- S:----x---x---x--- K:x---------------','后两拍军鼓四分音符，最简单的过门。'],
+  ['军鼓八分','H:x-x-x-x--------- S:----x---x-x-x-x- K:x---------------','后两拍军鼓八分。'],
+  ['军鼓十六分','H:x-x-x-x--------- S:----x---xxxxxxxx K:x---------------','后两拍军鼓十六分，RLRL 交替。'],
+  ['十六分绕鼓','S:xxxx------------ T1:----xxxx-------- T2:--------xxxx---- F:------------xxxx','每拍换一个鼓：军鼓 → 高嗵 → 中嗵 → 落地嗵。'],
+  ['前八后十六绕鼓','S:x-xx------------ T1:----x-xx-------- T2:--------x-xx---- F:------------x-xx','每拍都是前八后十六，从左往右绕。'],
+  ['小切分绕鼓','S:xx-x------------ T1:----xx-x-------- T2:--------xx-x---- F:------------xx-x','每拍都是小切分。'],
+  ['八分嗵鼓','T1:x-x------------- T2:----x-x--------- F:--------x-x-x-x-','八分音符走嗵鼓，最后两拍在落地嗵。'],
+  ['手手脚','S:xx-xx-xx-xx-xx-x K:--x--x--x--x--x-','两下军鼓一下底鼓，循环下去，节奏会错位，很好听。'],
+  ['镲片重音','C:x-----x--------- K:x-----x--------- S:--------xxxxxxxx','吊镲加底鼓重音两下，再接军鼓十六分。'],
+  ['三连音过门',`S:${j('x-x-x-','x-x-x-','------','------')} T1:${j('------','------','x-x-x-','------')} F:${j('------','------','------','x-x-x-')} K:${j('x-----','------','------','------')}`,'每拍三下，军鼓两拍再到嗵鼓。'],
+  ['六连音绕鼓',`S:${j('xxxxxx','------','------','------')} T1:${j('------','xxxxxx','------','------')} T2:${j('------','------','xxxxxx','------')} F:${j('------','------','------','xxxxxx')}`,'每拍 6 下，进阶过门，先慢练。']];
+const FP={g:'C:x--------------- H:--x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-------'};FV.forEach((f,i)=>FP['f'+i]=f[1]);
+RAW.push({id:'fills',g:'节奏型库',name:'常用过门 11 例',bpm:90,desc:'每例两小节：一小节律动 + 一小节过门，循环时正好回到吊镲，和真实歌曲里一样。',
+  P:FP,S:FV.map((f,i)=>[`过门 ${i+1}：${f[0]}`,'g f'+i,f[2]])});
+function norm(s){s.flat=s.bars.map((b,i)=>({p:b.p,sec:b.sec,L:b.L||barL(b.p),ss:i===0||s.bars[i-1].sec!==b.sec}));s.secs=[];
+  s.flat.forEach((b,i)=>{if(b.ss)s.secs.push({name:b.sec,from:i,to:i});else s.secs.at(-1).to=i});return s}
+const SONGS=RAW.map(r=>{const bars=[];r.S.forEach(([sec,ids])=>ids.split(' ').forEach(id=>bars.push({sec,p:pp(r.P[id])})));
+  return norm({id:r.id,g:r.g||'教学曲目',name:r.name,bpm:r.bpm,desc:r.desc,bars,tips:Object.fromEntries(r.S.map(x=>[x[0],x[2]||'']))})});
+function clean(x){const bars=(Array.isArray(x&&x.bars)?x.bars:[]).slice(0,300).map(b=>{const src=b&&b.p||{},L=(+(b&&b.L)===24||DR.some(d=>String(src[d]||'').length>16))?24:16,p={};
+    DR.forEach(d=>{let r=String(src[d]||'').slice(0,L).replace(/[^xog-]/g,'-');r=d==='H'?r.replace(/g/g,'x'):d==='S'?r.replace(/o/g,'x'):r.replace(/[og]/g,'x');if(/[xog]/.test(r))p[d]=r.padEnd(L,'-')});
+    return{sec:String(b&&b.sec||'段落').slice(0,20),L,p}});
+  if(!bars.length)throw new Error('empty');return{id:String(x.id||'my'+Date.now()).slice(0,40),name:String(x.name||'我的鼓谱').slice(0,40),bpm:clampB(+x.bpm,100),desc:'你自己录入的鼓谱。',bars,tips:{},my:true}}
+let MY=(Array.isArray(S.my)?S.my:[]).map(x=>{try{return norm(clean(x))}catch(e){return null}}).filter(Boolean);
+const saveMy=()=>{S.my=MY.map(s=>({id:s.id,name:s.name,bpm:s.bpm,bars:s.bars}));save()};
+const allSongs=()=>SONGS.concat(MY);
+const STEPS=[['完整：所有鼓都自己打',DR],['第 1 步：只打镲（右手）',['H','R','C']],['第 2 步：镲 + 军鼓（双手）',['H','R','C','S']],['第 3 步：镲 + 军鼓 + 双脚',['H','R','C','S','K','P']],['只练双脚（底鼓 + 踩镲踏板）',['K','P']],['只练军鼓和嗵鼓（过门）',['S','T1','T2','F']]];
+const KS={song:SONGS[0],bpm:80,mine:0,listen:false};
+const KG={run:false,notes:[],bars:[]};
+
+function renderSongSel(){const o=s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${s.bpm} BPM</option>`;
+  $('#kSong').innerHTML=[...new Set(SONGS.map(s=>s.g))].map(g=>`<optgroup label="${g}">${SONGS.filter(s=>s.g===g).map(o).join('')}</optgroup>`).join('')+`${MY.length?`<optgroup label="我的鼓谱">${MY.map(o).join('')}</optgroup>`:''}`;$('#kSong').value=KS.song.id}
+function pickSong(id){kStop(false);KS.song=allSongs().find(s=>s.id===id)||SONGS[0];S.kSong=KS.song.id;const s=KS.song;
+  $('#kSong').value=s.id;$('#kDesc').textContent=s.desc;$('#kOrig').textContent=s.bpm;$('#kMy').hidden=!s.my;$('#kSec').textContent=s.name;
+  $('#kPctBtns').innerHTML=[.6,.75,.9,1].map(f=>`<button class="btn ghost sm" data-f="${f}">${f===1?'原速':Math.round(f*100)+'%'} · ${Math.round(s.bpm*f)}</button>`).join('');
+  $('#kSecSel').innerHTML='<option value="-1">整首</option>'+s.secs.map((x,i)=>`<option value="${i}">${esc(x.name)}（第 ${x.from+1}${x.to>x.from?'–'+(x.to+1):''} 小节）</option>`).join('');
+  $('#kSecSel').value=s.secs.length>8?'0':'-1';
+  setKBpm((S.kBpm||{})[s.id]||s.bpm);renderScore()}
+function setKBpm(v){KS.bpm=Math.min(240,Math.max(30,Math.round(v)||KS.song.bpm));$('#kBpm').value=KS.bpm;$('#kRange').value=KS.bpm;$('#kBpmV').textContent=KS.bpm;
+  $('#kPct').textContent=`原速的 ${Math.round(KS.bpm/KS.song.bpm*100)}%`;if(KG.run)KG.bpm=KS.bpm;(S.kBpm||(S.kBpm={}))[KS.song.id]=KS.bpm;save()}
+
+/* 鼓谱渲染 */
+const HITC=c=>c==='x'||c==='o'||c==='g',DOWN=d=>d==='K'||d==='P';
+function barNotes(p,x0,bw,sb,mine,L){let s='';const sw=bw/L,n=L/4,X=st=>x0+st*sw+sw/2;
+  for(const d of DR){const r=p[d];if(!r)continue;for(let st=0;st<L;st++){const ch=r[st];if(!HITC(ch))continue;const x=X(st),y=KIT[d].y;
+    s+=`<g class="nh${mine.has(d)?'':' acc'}" data-n="${sb}_${st}_${d}">`+(KIT[d].x?`<path class="xh" d="M${x-4} ${y-4}L${x+4} ${y+4}M${x+4} ${y-4}L${x-4} ${y+4}"/>`:`<ellipse cx="${x}" cy="${y}" rx="5.4" ry="4" transform="rotate(-20 ${x} ${y})"/>`)
+      +(d==='C'?`<line class="sl" x1="${x-8}" x2="${x+8}" y1="40" y2="40"/>`:'')+(ch==='o'?`<circle class="oh" cx="${x}" cy="31" r="3"/>`:'')+(ch==='g'?`<path class="oh" d="M${x-7} ${y-5}q-3 5 0 10M${x+7} ${y-5}q3 5 0 10"/>`:'')+'</g>'}}
+  for(const up of [true,false])for(let b=0;b<4;b++){const on=[];
+    for(let st=b*n;st<b*n+n;st++){const ys=DR.filter(d=>(up?!DOWN(d):DOWN(d))&&p[d]&&HITC(p[d][st])).map(d=>KIT[d].y);if(ys.length)on.push({st,ys})}
+    if(!on.length)continue;const m=on.length,du=on.map((o,i)=>(i<m-1?on[i+1].st:b*n+n)-o.st),bx=o=>up?X(o.st)+4.5:X(o.st)-4.5,by=up?22:118;
+    on.forEach((o,i)=>{const y0=up?Math.max(...o.ys):Math.min(...o.ys);s+=`<line class="stem" x1="${bx(o)}" x2="${bx(o)}" y1="${y0}" y2="${by}"/>`;if(n===4&&du[i]===3)o.ys.forEach(y=>{s+=`<circle class="bm" cx="${X(o.st)+9}" cy="${y-2}" r="1.8"/>`})});
+    const B=(x,w,lvl)=>`<rect class="bm" x="${x}" y="${up?by+lvl*7:by-4-lvl*7}" width="${w}" height="4"/>`;
+    if(m===1){const x=bx(on[0]),d=du[0],f=k=>up?`<path class="bm" d="M${x} ${by+k} q2 9 9 13 q-4 -2 -9 -6z"/>`:`<path class="bm" d="M${x} ${by-k} q2 -9 9 -13 q-4 2 -9 6z"/>`;if(d<n)s+=f(0);if(d===1)s+=f(7)}
+    else{s+=B(bx(on[0]),bx(on[m-1])-bx(on[0])+1.4,0);
+      for(let i=0;i<m;i++){if(du[i]!==1)continue;const x=bx(on[i]),nx=i<m-1&&du[i+1]===1,px=i>0&&du[i-1]===1;
+        if(nx)s+=B(x,bx(on[i+1])-x+1.4,1);else if(!px)s+=i===m-1?B(x-8,9.4,1):B(x,9,1)}}
+    if(up&&n===6&&(m>1||on[0].st%n||du[0]<n)){const tr=on.every(o=>(o.st%n)%2===0)&&du.every(d=>d%2===0);s+=`<text class="tu" x="${((bx(on[0])+bx(on[m-1]))/2).toFixed(1)}" y="18" text-anchor="middle">${tr?3:6}</text>`}}
+  if(sw>=12){const lab=n===6?['','·','la','·','li','·']:['','e','&','a'];for(let st=0;st<L;st++)s+=st%n?`<text class="c2" x="${X(st)}" y="140">${lab[st%n]}</text>`:`<text class="c1" x="${X(st)}" y="140">${st/n+1}</text>`}
+  return s}
+let GEO=[],NEL={},LNS=[];
+function renderScore(){const box=$('#score'),song=KS.song,W=Math.floor(box.clientWidth)-2;if(W<100)return;
+  const bpl=W>=1000?4:W>=620?2:1,bw=W/bpl,pad=14,iw=bw-pad-8,mine=new Set(STEPS[KS.mine][1]);let h='';GEO=[];
+  for(let l=0,li=0;l<song.flat.length;l+=bpl,li++){let s='',lb='';for(let i=0;i<5;i++)s+=`<line class="sl" x1="0" x2="${W}" y1="${50+i*10}" y2="${50+i*10}"/>`;
+    for(let j=0;j<bpl&&l+j<song.flat.length;j++){const sb=l+j,x0=j*bw,b=song.flat[sb];
+      s+=`<line class="bl" x1="${x0+.5}" x2="${x0+.5}" y1="50" y2="90"/><line class="bl" x1="${x0+bw-.5}" x2="${x0+bw-.5}" y1="50" y2="90"/>`;
+      if(b.ss)lb+=`<text class="sec" x="${x0+6}" y="14">${esc(b.sec)}</text>`;
+      lb+=`<text class="bn" x="${x0+bw-6}" y="14" text-anchor="end">${sb+1}</text>`;s+=barNotes(b.p,x0+pad,iw,sb,mine,b.L);GEO[sb]={l:li,x:x0+pad,w:iw}}
+    h+=`<div class="lnw"><svg class="ln" width="${W}" height="160" viewBox="0 0 ${W} 160" aria-hidden="true">${lb}<g transform="translate(0 14)">${s}</g></svg></div>`}
+  box.innerHTML=h+'<div class="cur" id="cur" hidden></div>';LNS=[...box.querySelectorAll('.lnw')];NEL={};box.querySelectorAll('[data-n]').forEach(e=>NEL[e.dataset.n]=e);KG.line=-1}
+const scRO=new ResizeObserver(()=>requestAnimationFrame(()=>{const w=$('#score').clientWidth;if(w&&w!==scRO.w){scRO.w=w;renderScore()}}));scRO.observe($('#score'));
+
+/* 演奏引擎 */
+function kStart(){
+  stopGame(false);stopMetro();A();document.activeElement?.blur?.();
+  const song=KS.song,sec=song.secs[+$('#kSecSel').value],from=sec?sec.from:0,to=sec?sec.to:song.flat.length-1;renderScore();
+  Object.assign(KG,{run:true,song,seq:Array.from({length:to-from+1},(_,i)=>from+i),pos:0,bpm:KS.bpm,bars:[],notes:[],ni:0,si:0,vi:0,cb:0,cbt:0,
+    mine:new Set(STEPS[KS.mine][1]),listen:KS.listen,pts:0,n:0,cnt:{p:0,g:0,o:0,m:0,x:0,w:0},combo:0,maxC:0,dts:[],per:{},end:0,cur:-1,line:-1,pass:0,lit:''});
+  const spb=60/KG.bpm;KG.t0=ac.currentTime+.3+4*spb;for(let i=0;i<4;i++)click(KG.t0-(4-i)*spb,i?1:2);
+  kAdd();kSched();KG.timer=setInterval(kSched,25);$('#kGo').textContent='停止';$('#kGo').classList.add('on');kHud();kSay(KG.listen?'仔细听，看发光的鼓':'预备……','#f6ece6')}
+function kAdd(){
+  if(KG.pos>=KG.seq.length){if(!$('#kLoop').checked)return false;KG.pos=0;KG.pass++;
+    if($('#kClimb').checked&&KG.bpm<KG.song.bpm){setKBpm(Math.min(KG.song.bpm,KG.bpm+(+$('#kClimbS').value||3)));toast(`第 ${KG.pass+1} 遍，速度 ${KS.bpm} BPM`)}}
+  const sb=KG.seq[KG.pos++],pv=KG.bars.at(-1),start=pv?pv.start+240/pv.bpm:KG.t0,bpm=KG.bpm,fb=KG.song.flat[sb],L=fb.L,st=240/bpm/L,pat=fb.p,ns=[];
+  KG.bars.push({sb,start,bpm});
+  for(const d of DR){const r=pat[d];if(!r)continue;for(let s=0;s<L;s++){const ch=r[s];if(HITC(ch))ns.push({t:start+s*st,d,ch,sb,s,mine:!KG.listen&&KG.mine.has(d),j:null})}}
+  ns.sort((a,b)=>a.t-b.t);KG.notes.push(...ns);ns.forEach(n=>NEL[`${sb}_${n.s}_${n.d}`]?.classList.remove('ok','bad'));
+  if(!$('#kLoop').checked&&KG.pos>=KG.seq.length)KG.end=start+240/bpm+.6;return true}
+function kSched(){if(!KG.run)return;const now=ac.currentTime;while(KG.bars.at(-1).start<now+Math.max(2.5,480/KG.bpm)&&kAdd());
+  const ck=$('#kClick').checked,demo=$('#kDemo').checked;
+  for(;;){const b=KG.bars[KG.cb];if(!b)break;const t=b.start+KG.cbt*60/b.bpm;if(t>now+.12)break;if(ck)click(t,KG.cbt?1:2);if(++KG.cbt>3){KG.cbt=0;KG.cb++}}
+  while(KG.si<KG.notes.length){const n=KG.notes[KG.si];if(n.t>now+.12)break;if(!n.mine||demo)DS[sk(n)](Math.max(n.t,now));KG.si++}}
+function kStop(show){if(!KG.run)return;KG.run=false;clearInterval(KG.timer);$('#kGo').textContent='开始';$('#kGo').classList.remove('on');
+  const c=$('#cur');if(c)c.hidden=true;$$('#kit .dr').forEach(g=>g.classList.remove('next','play'));if(show&&KG.n)kResults()}
+function kSay(t,c){const e=$('#kJd');e.textContent=t;e.style.color=c}
+function kHud(){$('#kAcc').textContent=KG.n?Math.round(KG.pts/KG.n)+'%':'—';$('#kCombo').textContent=KG.combo}
+function kJudge(n,r,dt){n.j=r;KG.n++;KG.pts+=PTS[r];KG.cnt[r]++;const p=KG.per[n.d]||(KG.per[n.d]={s:0,c:0});p.s+=PTS[r];p.c++;
+  NEL[`${n.sb}_${n.s}_${n.d}`]?.classList.add(r==='m'?'bad':'ok');
+  if(r==='m'){KG.combo=0;kSay(`漏了「${KIT[n.d].s}」`,JL.m[1])}
+  else{KG.combo++;KG.maxC=Math.max(KG.maxC,KG.combo);KG.dts.push(dt);kSay(JL[r][0]+(r==='p'?'':`　${dt<0?'早':'晚'} ${Math.round(Math.abs(dt)*1000)}ms`),JL[r][1])}kHud()}
+function kHit(d){const t=aNow()-S.off/1000;flashDr(d);
+  if(!KG.run||KG.listen||t<KG.t0-.3){DS[d](ac.currentTime);return}
+  let best=null,bd=9,other=null,od=9;
+  for(let i=KG.ni;i<KG.notes.length;i++){const n=KG.notes[i];if(n.t>t+WIN.o)break;if(n.j||!n.mine)continue;const dd=Math.abs(t-n.t);if(dd>WIN.o)continue;
+    if(n.d===d){if(dd<bd){bd=dd;best=n}}else if(dd<od){od=dd;other=n}}
+  DS[best?sk(best):d](ac.currentTime);
+  if(best)kJudge(best,bd<=WIN.p?'p':bd<=WIN.g?'g':'o',t-best.t);
+  else{KG.combo=0;if(other){KG.cnt.w++;kSay(`打错鼓：这里该打「${KIT[other.d].s}」`,'#ff8a7a')}else{KG.cnt.x++;kSay('多打了','#ff8a7a')}kHud()}}
+function kFrame(){if(!KG.run)return;const now=aNow(),t=now-S.off/1000;
+  while(KG.ni<KG.notes.length){const n=KG.notes[KG.ni];if(n.j){KG.ni++;continue}if(t-n.t<=WIN.o)break;if(n.mine)kJudge(n,'m');KG.ni++}
+  let bi=-1;for(let i=KG.bars.length-1;i>=0;i--)if(KG.bars[i].start<=now){bi=i;break}
+  if(bi>=0){const b=KG.bars[bi],g=GEO[b.sb],fr=Math.min(1,(now-b.start)*b.bpm/240),cur=$('#cur');
+    if(g&&LNS[g.l]&&cur){const ln=LNS[g.l];cur.hidden=false;cur.style.transform=`translate(${(g.x+fr*g.w).toFixed(1)}px,${ln.offsetTop}px)`;
+      if(g.l!==KG.line){KG.line=g.l;$('#score').scrollTo({top:ln.offsetTop-8,behavior:RM?'auto':'smooth'})}}
+    if(b.sb!==KG.cur){KG.cur=b.sb;const f=KG.song.flat[b.sb];$('#kSec').textContent=`${f.sec} · 第 ${b.sb+1} 小节 · ${b.bpm} BPM`;
+      $('#kTip').textContent=KG.song.tips[f.sec]||'跟着发光的鼓打：金色光圈是下一下要打的鼓。'}}
+  while(KG.vi<KG.notes.length&&KG.notes[KG.vi].t<now-.25)KG.vi++;
+  const demo=$('#kDemo').checked,nowS=new Set(),nxt=new Set();let nt=null;
+  for(let i=KG.vi;i<KG.notes.length;i++){const n=KG.notes[i];if(n.t>now+1.5)break;
+    if((!n.mine||demo)&&Math.abs(n.t-now)<.08)nowS.add(n.d);
+    if(n.mine&&!n.j&&n.t>t-.06){if(nt==null)nt=n.t;if(Math.abs(n.t-nt)<.005)nxt.add(n.d)}}
+  const key=[...nowS].join()+'|'+[...nxt].join();
+  if(key!==KG.lit){KG.lit=key;$$('#kit .dr').forEach(g=>{g.classList.toggle('play',nowS.has(g.dataset.d));g.classList.toggle('next',nxt.has(g.dataset.d))})}
+  if(KG.end&&now>KG.end)kStop(true)}
+function kResults(){const s=KG.song,acc=Math.round(KG.pts/KG.n),mean=KG.dts.length?KG.dts.reduce((a,b)=>a+b,0)/KG.dts.length*1000:0,adv=[];
+  if(KG.dts.length>4&&Math.abs(mean)>15)adv.push(mean<0?`整体偏早 ${Math.round(-mean)} ms：有点抢拍，听着节拍器“等”一下再落棒。`:`整体偏晚 ${Math.round(mean)} ms：提前抬好鼓棒；一直偏晚的话去「设置与校准」做延迟校准。`);
+  const ks=Object.keys(KG.per).filter(k=>KG.per[k].c>=4),rate=k=>KG.per[k].s/KG.per[k].c;
+  if(ks.length>1){const wk=ks.sort((a,b)=>rate(a)-rate(b))[0];if(rate(wk)<92)adv.push(`最需要加强：${KIT[wk].n}（${Math.round(rate(wk))}%）。把「你负责打」换成只练它，或把速度降到 ${Math.max(30,Math.round(KS.bpm*.85))} BPM。`)}
+  if(KG.cnt.w>2)adv.push(`打错鼓 ${KG.cnt.w} 次：停下来点一点上面的鼓，对着「鼓谱对照」认一认位置。`);
+  if(acc>=92)adv.push(KS.bpm<s.bpm?`很稳！试试提到 ${Math.min(s.bpm,KS.bpm+5)} BPM（原速 ${s.bpm}）。`:'原速也很稳！在「你负责打」里换到下一步，或者挑战下一首。');
+  else if(!adv.length)adv.push('降低 10 BPM 再练几遍，准比快更重要。');
+  $('#rT').textContent='本次练习 · '+s.name;
+  $('#rBody').innerHTML=`<div class="big">${acc}<small>% 准确率</small></div><div class="rs">完美 ${KG.cnt.p} · 很好 ${KG.cnt.g} · 还行 ${KG.cnt.o} · 漏 ${KG.cnt.m} · 打错鼓 ${KG.cnt.w} · 多打 ${KG.cnt.x} · 最大连击 ${KG.maxC} · ${KS.bpm} BPM</div><ul>${adv.map(a=>`<li>${a}</li>`).join('')}</ul>`;
+  $('#rBtns').innerHTML='<button class="btn go" data-r="kagain">再来一次</button><button class="btn ghost" data-r="close">关闭</button>';$('#res').hidden=false;$('#rBtns button').focus()}
+function flashDr(d){$$(`#kit .dr[data-d="${d}"],#leg .lgn[data-ld="${d}"]`).forEach(g=>{g.classList.add('hit');clearTimeout(g._t);g._t=setTimeout(()=>g.classList.remove('hit'),140)})}
+function kInfo(d){const k=KIT[d];$('#kTip').textContent=`${k.n}（${k.e}）· 键盘 ${k.k} · ${k.l}：${k.t}`}
+const tryDrum=d=>{A();if(KG.run)kHit(d);else{DS[d](ac.currentTime);flashDr(d);kInfo(d)}};
+$('#kit').addEventListener('pointerdown',e=>{const g=e.target.closest('.dr');if(!g)return;e.preventDefault();tryDrum(g.dataset.d)});
+$('#leg').innerHTML=[0,1,2,3,4].map(i=>`<line class="sl" x1="16" x2="584" y1="${40+i*10}" y2="${40+i*10}"/>`).join('')+DR.map((d,i)=>{const x=50+i*62,k=KIT[d],y=k.y-10,dn=DOWN(d);
+  return`<g class="lgn" data-ld="${d}"><rect x="${x-30}" y="0" width="60" height="146" fill="transparent"/>${d==='C'?`<line class="sl" x1="${x-11}" x2="${x+11}" y1="30" y2="30"/>`:''}${k.x?`<path d="M${x-5} ${y-5}L${x+5} ${y+5}M${x+5} ${y-5}L${x-5} ${y+5}" stroke="currentColor" stroke-width="2.2"/>`:`<ellipse cx="${x}" cy="${y}" rx="6.5" ry="4.8" transform="rotate(-20 ${x} ${y})" fill="currentColor"/>`}<line x1="${dn?x-6:x+6}" x2="${dn?x-6:x+6}" y1="${y}" y2="${dn?y+18:y-26}" stroke="currentColor" stroke-width="1.5"/><text x="${x}" y="114" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${k.s}</text><text x="${x}" y="134" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">键 ${k.k}</text></g>`}).join('');
+$('#leg').addEventListener('pointerdown',e=>{const g=e.target.closest('.lgn');if(g)tryDrum(g.dataset.ld)});
+$('#lgrid').innerHTML=DR.map(d=>{const k=KIT[d];return`<button class="lgc" data-d="${d}"><span><b>${k.n}</b> ${k.e} <kbd>${k.k}</kbd></span><small>${k.l}：${k.t}</small></button>`}).join('');
+$('#lgrid').addEventListener('click',e=>{const b=e.target.closest('.lgc');if(b)tryDrum(b.dataset.d)});
+$('#kMine').innerHTML=STEPS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('');
+$('#kSong').addEventListener('change',e=>{pickSong(e.target.value);e.target.blur()});
+$('#kMine').addEventListener('change',e=>{kStop(false);KS.mine=+e.target.value;renderScore();e.target.blur()});
+$('#kSecSel').addEventListener('change',e=>{kStop(false);e.target.blur()});
+$$('input[name=kMode]').forEach(r=>r.addEventListener('change',()=>{kStop(false);KS.listen=$('input[name=kMode]:checked').value==='listen'}));
+$$('#p-kit .tempo .rnd').forEach(b=>b.addEventListener('click',()=>setKBpm(KS.bpm+ +b.dataset.k)));
+$('#kBpm').addEventListener('change',e=>setKBpm(+e.target.value));
+$('#kRange').addEventListener('input',e=>setKBpm(+e.target.value));
+$('#kPctBtns').addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f)setKBpm(KS.song.bpm*f.dataset.f)});
+$('#kGo').addEventListener('click',()=>KG.run?kStop(true):kStart());
+
+/* 鼓谱编辑器 */
+const blankEd=()=>({id:null,name:'我的鼓谱',bpm:100,bars:[{sec:'主歌',L:16,p:pp('H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-------')}],cur:0});
+let ED=blankEd();
+const edLen=b=>b.L||barL(b.p);
+function edRender(){const b=ED.bars[ED.cur],L=edLen(b),n=L/4,lab=n===6?['','·','la','·','li','·']:['','e','&','a'];$('#edName').value=ED.name;$('#edBpm').value=ED.bpm;$('#edSec').value=b.sec;$('#edL').value=L;$('#edBar').textContent=`第 ${ED.cur+1} / ${ED.bars.length} 小节`;
+  $('#edGrid').innerHTML=`<thead><tr><th></th>${Array.from({length:L},(_,s)=>`<th>${s%n?lab[s%n]:s/n+1}</th>`).join('')}</tr></thead><tbody>${DR.map(d=>`<tr><th>${KIT[d].s}</th>${Array.from({length:L},(_,s)=>{const c=(b.p[d]||'')[s]||'-';
+    return`<td><button class="ec${c!=='-'?' on':''}${s%n?'':' bt'}" data-d="${d}" data-s="${s}" aria-label="${KIT[d].n} 第${s+1}格">${c==='-'?'':c}</button></td>`}).join('')}</tr>`).join('')}</tbody>`}
+$('#edGrid').addEventListener('click',e=>{const t=e.target.closest('.ec');if(!t)return;const b=ED.bars[ED.cur],d=t.dataset.d,s=+t.dataset.s,L=edLen(b),r=(b.p[d]||'-'.repeat(L)).split(''),c=r[s];b.L=L;
+  r[s]=d==='H'?(c==='-'?'x':c==='x'?'o':'-'):d==='S'?(c==='-'?'x':c==='x'?'g':'-'):(c==='-'?'x':'-');b.p[d]=r.join('');A();if(r[s]!=='-')DS[sk({ch:r[s],d})](ac.currentTime);edRender()});
+$('#edL').addEventListener('change',e=>{const b=ED.bars[ED.cur],L0=edLen(b),L=+e.target.value;if(L===L0)return;const p={};let lost=0;
+  for(const d in b.p){const r=Array(L).fill('-');[...b.p[d]].forEach((c,i)=>{const k=i*L/L0;if(c==='-')return;if(Number.isInteger(k))r[k]=c;else lost++});if(r.some(c=>c!=='-'))p[d]=r.join('')}
+  b.p=p;b.L=L;edRender();$('#edMsg').textContent=lost?`有 ${lost} 个音符对不上新的格子，已去掉。`:''});
+$('#edName').addEventListener('input',e=>ED.name=e.target.value);
+$('#edBpm').addEventListener('change',e=>ED.bpm=clampB(+e.target.value,100));
+$('#edSec').addEventListener('input',e=>ED.bars[ED.cur].sec=e.target.value||'段落');
+const edGo=i=>{ED.cur=Math.max(0,Math.min(ED.bars.length-1,i));edRender()};
+const cp=b=>({sec:b.sec,L:edLen(b),p:{...b.p}});
+$('#edPrev').addEventListener('click',()=>edGo(ED.cur-1));$('#edNext').addEventListener('click',()=>edGo(ED.cur+1));
+$('#edAdd').addEventListener('click',()=>{ED.bars.splice(ED.cur+1,0,{sec:ED.bars[ED.cur].sec,L:16,p:{}});edGo(ED.cur+1)});
+$('#edDup').addEventListener('click',()=>{ED.bars.splice(ED.cur+1,0,cp(ED.bars[ED.cur]));edGo(ED.cur+1)});
+$('#edDel').addEventListener('click',()=>{if(ED.bars.length>1){ED.bars.splice(ED.cur,1);edGo(ED.cur)}});
+$('#edClr').addEventListener('click',()=>{ED.bars[ED.cur].p={};edRender()});
+$('#edNew').addEventListener('click',()=>{ED=blankEd();edRender()});
+$('#edFrom').addEventListener('click',()=>{const s=KS.song;ED={id:s.my?s.id:null,name:s.my?s.name:s.name+'（改编）',bpm:s.bpm,bars:s.bars.map(cp),cur:0};edRender()});
+$('#kEdit').addEventListener('click',()=>{const s=KS.song;ED={id:s.id,name:s.name,bpm:s.bpm,bars:s.bars.map(cp),cur:0};edRender();$('#ed').open=true;$('#ed').scrollIntoView({behavior:RM?'auto':'smooth'})});
+let kd=0;$('#kDel').addEventListener('click',e=>{if(!kd){kd=1;e.target.textContent='再点一次确认删除';setTimeout(()=>{kd=0;e.target.textContent='删除这首'},3000);return}
+  kd=0;e.target.textContent='删除这首';MY=MY.filter(s=>s.id!==KS.song.id);saveMy();renderSongSel();pickSong(SONGS[0].id)});
+$('#edSave').addEventListener('click',()=>{let s;try{s=norm(clean({...ED,id:ED.id||'my'+Date.now()}))}catch(e){$('#edMsg').textContent='鼓谱是空的，先点几个格子。';return}
+  ED.id=s.id;const i=MY.findIndex(m=>m.id===s.id);if(i>=0)MY[i]=s;else MY.push(s);saveMy();renderSongSel();pickSong(s.id);$('#edMsg').textContent='已保存，可以在上面开始练习。';
+  $('#p-kit').scrollIntoView({behavior:RM?'auto':'smooth'})});
+$('#edOut').addEventListener('click',()=>{const code=JSON.stringify({name:ED.name,bpm:ED.bpm,bars:ED.bars.map(cp)});$('#edCode').value=code;
+  navigator.clipboard.writeText(code).then(()=>$('#edMsg').textContent='代码已复制。',()=>{$('#edCode').select();$('#edMsg').textContent='已生成，请手动复制上面的代码。'})});
+$('#edIn').addEventListener('click',()=>{try{const s=clean(JSON.parse($('#edCode').value));ED={id:null,name:s.name,bpm:s.bpm,bars:s.bars,cur:0};edRender();$('#edMsg').textContent='已导入，检查无误后点「保存并打开练习」。'}catch(e){$('#edMsg').textContent='代码格式不对，导入失败。'}});
+
+renderSongSel();pickSong(S.kSong||SONGS[0].id);edRender();
+renderLv();renderLib();renderCustom();readM();setBpm(M.bpm);updOff();show(location.hash.slice(1));requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
