@@ -148,6 +148,39 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 28px;font-size:13p
 input[type=text],textarea{font:16px var(--f);min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
 textarea{width:100%;font:14px/1.4 ui-monospace,Consolas,monospace}
 h3{font-size:17px;margin:18px 0 6px}
+.chd{font:700 13px var(--n);fill:#8a5a00}
+.mapw{margin-top:18px;background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.maph{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-bottom:8px}.maph span{color:var(--mut);font-size:14px;flex:1 1 200px}
+.smap{display:flex;gap:3px;overflow-x:auto;padding:3px}
+.sg{flex:1 1 0;min-width:3.4em;min-height:56px;border:0;border-radius:8px;padding:6px 8px;text-align:left;font:inherit;cursor:pointer;display:grid;align-content:center;overflow:hidden;transition:transform .08s,box-shadow .08s}
+.sg b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sg span{font:500 13px var(--n);opacity:.85;white-space:nowrap;overflow:hidden}
+.sg:hover{transform:translateY(-2px)}.sg.sel{box-shadow:0 0 0 3px var(--brass)}.sg.on{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--brass);transform:translateY(-3px)}
+.poph{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between;margin-bottom:14px}.poph p{margin:0;color:var(--mut);max-width:62ch}
+.shelf{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px}
+.alb{display:grid;gap:4px;align-content:start;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.cov{position:relative;aspect-ratio:1;border-radius:14px;background:var(--c);overflow:hidden;color:#fff;box-shadow:0 6px 14px rgba(40,0,8,.18)}
+.cov svg{position:absolute;inset:0;width:100%;height:100%}
+.cov small{position:absolute;left:10px;top:8px;font:800 13px var(--n);opacity:.9}.cov b{position:absolute;left:10px;right:8px;bottom:8px;font:900 clamp(16px,1.6vw,20px)/1.15 var(--f)}
+.alb .an{font-weight:700;line-height:1.3;margin-top:4px}.alb .am{font:500 13px var(--n);color:var(--mut)}
+.alb:hover .cov{transform:translateY(-3px)}.cov{transition:transform .12s}.alb.sel .cov{outline:4px solid var(--brass);outline-offset:3px}
+.popd{display:grid;gap:18px;margin-top:26px}
+.pd1{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:center}
+.pd1 h2{font-size:clamp(28px,3.4vw,38px);margin:0}.pd1 .note{margin:8px 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mut);margin-top:6px}.meta b{color:var(--ink);font-family:var(--n)}.meta .st{color:var(--gold)}
+.pd2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;align-items:start}
+.card h3{margin:0 0 10px;font-size:19px}
+.plan ol{list-style:none;padding:0;margin:0;counter-reset:p}
+.plan li{counter-increment:p;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.plan li::before{content:counter(p);width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 15px var(--n)}
+.plan li small{display:block;color:var(--mut);font-size:14px}
+.pts{margin:0;padding-left:1.2em}.pts li{margin-bottom:8px}
+.pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.pat{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;align-content:start}
+.pat h4{margin:0;font-size:17px}.pat .u{font-size:13px;color:var(--mut)}.pat p{margin:0;color:var(--mut);font-size:15px}.pat .row{margin:0;gap:8px}
+.paper{background:#f8f1e7;border-radius:10px;padding:2px 4px}.paper svg{display:block;width:100%;height:auto}
+@media(max-width:1000px){.shelf{display:flex;overflow-x:auto;padding:4px 4px 10px;scroll-snap-type:x mandatory}.shelf>.alb{flex:0 0 150px;scroll-snap-align:start}}
+@media(max-width:760px){.pd2{grid-template-columns:1fr}}
+@media(max-width:520px){.pd1{grid-template-columns:96px minmax(0,1fr);gap:14px}.brand p{display:none}}
 @media(max-width:860px){.kitwrap{grid-template-columns:1fr}}
 @media(max-width:760px){.metro{grid-template-columns:1fr}}
 @media(max-width:600px){.nota{grid-template-columns:1fr}.nb+.nb{display:none}.hud .md{margin-left:0;width:100%}.cr{grid-template-columns:repeat(2,minmax(0,1fr))}.cr>b{grid-column:1/-1}}
@@ -158,7 +191,7 @@ h3{font-size:17px;margin:18px 0 6px}
 <header class="top">
   <div class="brand"><h1>鼓手修炼场</h1><p>从四分音符到前八后十六，一拍一拍练成高手</p></div>
   <nav class="tabs" aria-label="页面">
-    <button data-tab="kit">架子鼓教学</button><button data-tab="levels">节奏闯关</button><button data-tab="free">节奏练习</button><button data-tab="custom">自编节奏</button><button data-tab="metro">节拍器</button><button data-tab="setup">设置与校准</button>
+    <button data-tab="kit">架子鼓教学</button><button data-tab="pop">流行乐</button><button data-tab="levels">节奏闯关</button><button data-tab="free">节奏练习</button><button data-tab="custom">自编节奏</button><button data-tab="metro">节拍器</button><button data-tab="setup">设置与校准</button>
   </nav>
 </header>
 <main class="wrap">
@@ -211,14 +244,16 @@ h3{font-size:17px;margin:18px 0 6px}
         <div class="form" style="margin:0;gap:0 18px">
           <label class="chk"><input type="checkbox" id="kClick" checked> 节拍器</label>
           <label class="chk"><input type="checkbox" id="kDemo"> 我的部分也放示范</label>
+          <label class="chk" id="kBackL"><input type="checkbox" id="kBack" checked> 贝斯和弦伴奏</label>
           <label class="chk"><input type="checkbox" id="kLoop" checked> 循环</label>
           <label class="chk"><input type="checkbox" id="kClimb"> 每遍 +<input type="number" id="kClimbS" value="3" min="1" max="20" aria-label="每遍加速"> 直到原速</label>
         </div>
         <div class="row" style="margin:0"><button class="btn go" id="kGo">开始</button><span class="note" style="align-self:center">回车键开始/停止</span></div>
       </div>
     </div>
+    <div class="mapw" id="kMapW"><div class="maph"><b>歌曲结构</b><span>点一段只练这一段；点「整首」从头打到尾。</span><button class="btn ghost sm" id="kAll">整首</button></div><div class="smap" id="kMap"></div></div>
     <div class="score" id="score"></div>
-    <p class="note small">简化记谱：省略了休止符。上方符干是双手（镲、军鼓、嗵鼓），下方符干是双脚（底鼓、踩镲踏板）；“×”形符头是镲，头上带“o”是开镲，带括号的是轻音（ghost note）；“3”“6”表示三连音、六连音。灰色音符是自动伴奏，金色是打中，红色是漏掉。教学曲目和风格练习曲都是按常见曲风写的原创练习曲，真实歌曲可以在最下面自己录入。</p>
+    <p class="note small">简化记谱：省略了休止符。小节上方的字母是和弦（伴奏用）。上方符干是双手（镲、军鼓、嗵鼓），下方符干是双脚（底鼓、踩镲踏板）；“×”形符头是镲，头上带“o”是开镲，带括号的是轻音（ghost note）；“3”“6”表示三连音、六连音。灰色音符是自动伴奏，金色是打中，红色是漏掉。教学曲目、流行乐和风格练习曲都是按常见曲风写的原创练习曲，真实歌曲可以在最下面自己录入。</p>
     <div class="card legend">
       <h2>鼓谱对照：谱上哪个位置 = 哪个鼓</h2>
       <svg id="leg" viewBox="0 0 600 146" role="img" aria-label="各个鼓在五线谱上的位置"></svg>
@@ -235,6 +270,11 @@ h3{font-size:17px;margin:18px 0 6px}
       <textarea id="edCode" rows="4" spellcheck="false" placeholder="点「生成代码并复制」，或把分享来的鼓谱代码粘贴到这里再点「导入代码」"></textarea>
       <div class="row"><button class="btn ghost" id="edOut">生成代码并复制</button><button class="btn ghost" id="edIn">导入代码</button><span class="note" id="edMsg" style="align-self:center;margin:0"></span></div>
     </details>
+  </section>
+  <section class="panel" id="p-pop" hidden style="margin-top:0">
+    <div class="poph"><h2>流行乐：7 种风格，7 首完整歌曲</h2><p>每首都有前奏、主歌、导歌、副歌、桥段和尾声，配了贝斯和和弦伴奏。先挑一张唱片，再按下面的 5 步练。歌曲都是按这些风格写的原创练习曲。</p></div>
+    <div class="shelf" id="popShelf"></div>
+    <div class="popd" id="popD"></div>
   </section>
   <section id="stage" class="stage" aria-label="节奏跑道">
     <div class="hud">
@@ -600,7 +640,7 @@ let rs=0;$('#reset').addEventListener('click',e=>{if(!rs){rs=1;e.target.textCont
   rs=0;S.stars={};save();selLv=0;renderLv();e.target.textContent='已清除'});
 
 /* ---------- 输入与标签 ---------- */
-const TABS=['kit','levels','free','custom','metro','setup'];
+const TABS=['kit','pop','levels','free','custom','metro','setup'];
 function show(t){if(!TABS.includes(t))t='kit';if(t!==tab){stopGame(false);kStop(false)}tab=t;
   $$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));TABS.forEach(x=>$('#p-'+x).hidden=x!==t);
   const st=['levels','free','custom'].includes(t);$('#stage').hidden=!st;if(st){mode={type:t==='levels'?'level':t};preview()}}
@@ -779,10 +819,63 @@ const FV=[
 const FP={g:'C:x--------------- H:--x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-------'};FV.forEach((f,i)=>FP['f'+i]=f[1]);
 RAW.push({id:'fills',g:'节奏型库',name:'常用过门 11 例',bpm:90,desc:'每例两小节：一小节律动 + 一小节过门，循环时正好回到吊镲，和真实歌曲里一样。',
   P:FP,S:FV.map((f,i)=>[`过门 ${i+1}：${f[0]}`,'g f'+i,f[2]])});
-function norm(s){s.flat=s.bars.map((b,i)=>({p:b.p,sec:b.sec,L:b.L||barL(b.p),ss:i===0||s.bars[i-1].sec!==b.sec}));s.secs=[];
-  s.flat.forEach((b,i)=>{if(b.ss)s.secs.push({name:b.sec,from:i,to:i});else s.secs.at(-1).to=i});return s}
-const SONGS=RAW.map(r=>{const bars=[];r.S.forEach(([sec,ids])=>ids.split(' ').forEach(id=>bars.push({sec,p:pp(r.P[id])})));
-  return norm({id:r.id,g:r.g||'教学曲目',name:r.name,bpm:r.bpm,desc:r.desc,bars,tips:Object.fromEntries(r.S.map(x=>[x[0],x[2]||'']))})});
+/* 流行乐：7 首原创完整歌曲 */
+const PF='C:x--------------- R:--x-x-x-x-x-x-x- S:----x-------x--- ';
+RAW.push(
+  {id:'p_ballad',g:'流行乐',name:'晚安月光',bpm:72,desc:'抒情慢歌。主歌踩镲每拍一下留出空间，导歌变八分把情绪推上去，副歌换到叮叮镲。最适合第一首完整歌曲。',
+   pop:{style:'抒情慢歌',en:'Ballad',key:'C 大调',lv:1,col:'#5a3d6b',pts:['四分踩镲和八分踩镲的切换','底鼓的附点和前八后十六','每 4 小节一次过门，学会“数到第 4 小节”']},
+   N:{i:['前奏开场','吊镲和底鼓一起，右手接着在踩镲上每拍一下。'],A:['主歌：四分踩镲','踩镲每拍一下，底鼓第 3 拍“咚咚”。慢歌的空间感来自少打。'],f:['小过门','第 4 拍军鼓十六分 RLRL，打完立刻回到第 1 拍。'],B:['导歌：八分踩镲','踩镲加密成八分，底鼓第 3 拍前八后十六。'],F:['大过门','后两拍从军鼓走到中嗵、落地嗵，前八后十六的手型。'],c:['副歌第一小节','吊镲 + 底鼓开场，右手马上去叮叮镲。'],r:['副歌：叮叮镲','底鼓第 1 拍附点、第 3 拍前八后十六。'],h:['桥段：半拍感觉','军鼓只在第 3 拍，听起来速度慢了一半。']},
+   P:{i:'C:x--------------- H:----x---x---x--- K:x-------x-------',A:'H:x---x---x---x--- S:----x-------x--- K:x-------x-x-----',f:'H:x---x---x------- S:----x-------xxxx K:x-------x-------',B:'H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-xx----',
+      F:'H:x-x-x-x--------- S:----x---x-xx---- T2:------------x-x- F:-------------x-x K:x---------------',c:PF+'K:x-------x-xx----',r:'R:x-x-x-x-x-x-x-x- S:----x-------x--- K:x--x----x-xx----',h:'H:x-x-x-x-x-x-x-x- S:--------x------- K:x-----x---x-----',e:CE},
+   S:[['前奏','i A','吊镲一响，右手每拍一下踩镲，给钢琴留空间。','C G'],['主歌','A A A f A A A f','踩镲四分音符，每 4 小节最后一拍军鼓小过门。','C G Am F'],['导歌','B B B F','踩镲变八分，情绪往上推；第 4 小节嗵鼓大过门。','Dm Em F G'],
+      ['副歌','c r r f c r r F','右手去叮叮镲，底鼓更密。','F G Em Am'],['桥段','h h h F','军鼓只在第 3 拍，像深呼吸。','Am F C G'],['副歌 2','c r r f c r r F','最后一遍副歌，打得更饱满。','F G Em Am'],['尾声','e','','C']]},
+  {id:'p_rock',g:'流行乐',name:'逆风奔跑',bpm:128,desc:'流行摇滚，速度快、能量足。导歌底鼓变成四踩，军鼓从八分加到十六分冲进副歌；间奏是全队一起的重音。',
+   pop:{style:'流行摇滚',en:'Pop Rock',key:'G 大调',lv:2,col:'#b51f2e',pts:['快速八分踩镲保持均匀','导歌“加密”推进：四分 → 八分 → 十六分','3+3+2 重音，停顿要干净']},
+   N:{c:['副歌第一小节','吊镲 + 底鼓开场，底鼓“咚咚——咚咚”。'],r:['副歌：叮叮镲','叮叮镲八分，底鼓第 1、3 拍都多一下。'],f:['十六分过门','后两拍：军鼓十六分 → 高嗵 → 落地嗵。'],A:['主歌：摇滚八分','最基础的摇滚律动，底鼓第 3 拍后半拍加一下。'],A2:['主歌：开镲收尾','和主歌一样，第 4 拍后半拍开镲，提示下一句。'],B:['导歌：四踩','底鼓每拍一下，脚要稳。'],b8:['军鼓八分推进','双手 RLRL 八分，底鼓继续四踩。'],b16:['军鼓十六分推进','十六分 RLRL，越打越响，冲进副歌。'],k:['间奏：3+3+2 重音','吊镲 + 军鼓 + 底鼓一起打三下，中间完全停住。']},
+   P:{c:PF+'K:x-x-----x-x-----',r:'R:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-x-----x-x-----',f:'H:x-x-x-x--------- S:----x---xxxx---- T1:------------xx-- F:--------------xx K:x---------------',A:'H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-x-----',
+      A2:'H:x-x-x-x-x-x-x-o- S:----x-------x--- K:x-------x-x-----',B:'H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x---x---x---x---',b8:'S:x-x-x-x-x-x-x-x- K:x---x---x---x---',b16:'S:xxxxxxxxxxxxxxxx K:x---x---x---x---',k:'C:x-----x---x----- S:x-----x---x----- K:x-----x---x-----',e:CE},
+   S:[['前奏','c r r f','一开始就上叮叮镲，干脆有力。','G D Em C'],['主歌','A A A A2 A A A f','回到踩镲八分，第 4 小节最后开镲。','G D Em C'],['导歌','B B b8 b16','底鼓四踩；最后两小节军鼓从八分加到十六分。','Am Am C D'],
+      ['副歌','c r r r c r r f','叮叮镲八分，底鼓“咚咚——咚咚”。','G D Em C'],['间奏','k k k b16','3+3+2 重音：第 1 拍、第 2 拍后半拍、第 3 拍后半拍。','Em C D D'],['副歌 2','c r r r c r r f','','G D Em C'],['尾声','e','','G']]},
+  {id:'p_cn',g:'流行乐',name:'青石巷',bpm:82,desc:'中国风流行。前奏用落地嗵打出古曲大鼓的感觉，主歌底鼓用附点和前八后十六，桥段右手整段在落地嗵上。',
+   pop:{style:'中国风',en:'Chinese Style',key:'A 小调（五声音阶）',lv:2,col:'#2f6b5e',pts:['落地嗵附点鼓点','底鼓附点 + 前八后十六','嗵鼓过门从高到低依次走']},
+   N:{i:['前奏：落地嗵鼓点','落地嗵“咚—咚—咚——”，像古曲里的大鼓。'],f:['嗵鼓过门','后两拍：军鼓前八后十六，再高嗵 → 中嗵 → 落地嗵。'],A:['主歌律动','底鼓第 1 拍附点、第 3 拍前八后十六。'],A2:['主歌：开镲收尾','最后半拍开镲。'],B:['导歌：附点底鼓','底鼓连续附点“咚—咚—咚”，最后半拍右手去落地嗵。'],c:['副歌第一小节','吊镲开场，右手去叮叮镲。'],r:['副歌：叮叮镲','底鼓更密，第 2 拍后半拍也加一下。'],h:['桥段：落地嗵律动','右手在落地嗵上打八分，军鼓只在第 3 拍。']},
+   P:{i:'F:x--x--x---x---x- K:x-------x-------',f:'H:x-x-x-x--------- S:----x---x-xx---- T1:------------x--- T2:-------------x-- F:--------------xx K:x---------------',A:'H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x--x----x-xx----',A2:'H:x-x-x-x-x-x-x-o- S:----x-------x--- K:x--x----x-xx----',
+      B:'H:x-x-x-x-x-x-x--- S:----x-------x--- F:--------------x- K:x--x--x---x-----',c:PF+'K:x--x----x-xx----',r:'R:x-x-x-x-x-x-x-x- S:----x-------x--- K:x--x--x-x-xx----',h:'F:x-x-x-x-x-x-x-x- S:--------x------- K:x--x------x-----',e:CE},
+   S:[['前奏','i i i f','落地嗵配底鼓，打出古曲大鼓的感觉。','Am Am Em Am'],['主歌','A A A A2 A A A f','底鼓第 1 拍附点、第 3 拍前八后十六。','Am F G C'],['导歌','B B B f','底鼓连续附点，每小节最后半拍去落地嗵。','Dm Em F G'],
+      ['副歌','c r r r c r r f','叮叮镲，底鼓更密。','F G Em Am'],['桥段','h h h f','右手在落地嗵上打八分。','Dm Em F G'],['副歌 2','c r r r c r r f','','F G Em Am'],['尾声','i e','回到前奏的落地嗵鼓点收尾。','Am Am']]},
+  {id:'p_rnb',g:'流行乐',name:'慢半拍的心跳',bpm:86,desc:'华语 R&B。味道全在括号里的轻音（ghost note）：非常轻，和 2、4 拍的重音拉开音量差。导歌右手踩镲十六分。',
+   pop:{style:'R&B',en:'R&B Soul',key:'C 大调（七和弦）',lv:3,col:'#8c3b5a',pts:['军鼓轻音和重音的音量差','切分底鼓：不落在拍头的那几下','十六分踩镲的均匀度']},
+   N:{i:['前奏：踩镲 + 底鼓','先没有军鼓，底鼓第 2 拍后半拍、第 3 拍后半拍。'],A:['主歌：轻音律动','括号里的军鼓非常轻，第 4 拍后半拍开镲。'],A2:['主歌变化','轻音和底鼓的位置都换了，注意数“e”和“a”。'],B:['导歌：十六分踩镲','右手踩镲十六分，军鼓仍在 2、4 拍。'],f:['轻音过门','第 3 拍轻音 + 重音交替，再到高嗵、落地嗵。'],c:['副歌第一小节','吊镲开场，律动和主歌一样。'],h:['桥段：变稀','踩镲四分，底鼓只两下，给歌手留空间。']},
+   P:{i:'H:x-x-x-x-x-x-x-x- K:x-----x---x-----',A:'H:x-x-x-x-x-x-x-o- S:----x--g-g--x--- K:x-----x---x--x--',A2:'H:x-x-x-x-x-x-x-x- S:----x-g---g-x--g K:x--x---x--x-----',B:'H:xxxxxxxxxxxxxxxx S:----x-------x--- K:x-----x---x-----',
+      f:'H:x-x-x-x--------- S:----x---gxgx---- T1:------------x--- F:--------------x- K:x---------------',c:'C:x--------------- H:--x-x-x-x-x-x-o- S:----x--g-g--x--- K:x-----x---x--x--',h:'H:x---x---x---x--- S:----x-------x--- K:x---------x-----',e:CE},
+   S:[['前奏','i i','只有踩镲和底鼓，像在等歌手进来。','Fmaj7 Em7'],['主歌','A A A A2 A A A f','轻音用手腕轻轻一点，鼓棒只抬 2–3 厘米。','Fmaj7 Em7 Dm7 G7'],['导歌','B B B f','右手踩镲十六分，先慢练到均匀。','Dm7 Em7 Fmaj7 G7'],
+      ['副歌','c A A A2 c A A f','和主歌同样的律动，每 4 小节一次吊镲。','Fmaj7 G7 Em7 Am7'],['桥段','h h h f','突然变稀，踩镲四分。','Dm7 G7 Cmaj7 Am7'],['副歌 2','c A A A2 c A A f','','Fmaj7 G7 Em7 Am7'],['尾声','i e','','Fmaj7 Cmaj7']]},
+  {id:'p_dance',g:'流行乐',name:'霓虹舞池',bpm:120,desc:'电子舞曲 / 合成器流行。底鼓每拍一下从头到尾不停（四踩），反拍开镲让人想跳舞；导歌是军鼓越来越密的“起飞”。',
+   pop:{style:'电子舞曲',en:'Synth Pop',key:'A 小调',lv:2,col:'#2b4c9b',pts:['四踩底鼓：脚的耐力和稳定','反拍开镲“嚓—哧”','军鼓起飞：四分 → 八分 → 十六分']},
+   N:{k:['前奏：只有四踩','底鼓每拍一下，其他都不打。'],i:['前奏：四踩 + 反拍开镲','右手只在每拍后半拍开镲。'],A:['主歌：四踩律动','踩镲八分、军鼓 2、4 拍，底鼓每拍一下。'],f:['舞曲过门','后两拍军鼓八分 + 十六分，脚不停。'],b4:['起飞 1：军鼓四分','军鼓和底鼓每拍一起打。'],b8:['起飞 2：军鼓八分','军鼓加密成八分。'],b16:['起飞 3：军鼓十六分','十六分 RLRL，冲进副歌。'],c:['副歌第一小节','吊镲开场，马上接反拍开镲。'],B:['副歌：反拍开镲','“嚓—哧 嚓—哧”，正拍闭镲、反拍开镲。'],r:['副歌变化','第 4 拍后半拍多一下军鼓。'],h:['间奏：只剩踩镲','鼓几乎全停，只剩踩镲八分。']},
+   P:{k:'K:x---x---x---x---',i:'H:--o---o---o---o- K:x---x---x---x---',A:'H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x---x---x---x---',f:'H:x-o-x-o--------- S:--------x-x-xxxx K:x---x---x---x---',b4:'S:x---x---x---x--- K:x---x---x---x---',b8:'S:x-x-x-x-x-x-x-x- K:x---x---x---x---',b16:'S:xxxxxxxxxxxxxxxx K:x---x---x---x---',
+      c:'C:x--------------- H:--o-x-o-x-o-x-o- S:----x-------x--- K:x---x---x---x---',B:'H:x-o-x-o-x-o-x-o- S:----x-------x--- K:x---x---x---x---',r:'H:x-o-x-o-x-o-x-o- S:----x-------x-x- K:x---x---x---x---',h:'H:x-x-x-x-x-x-x-x-',e:CE},
+   S:[['前奏','k k i i','先只有底鼓四踩，再加反拍开镲。','Am F C G'],['主歌','A A A A A A A f','底鼓每拍一下不停，脚要稳。','Am F C G'],['导歌','b4 b4 b8 b16','舞曲的“起飞”：军鼓越来越密。','F G Am G'],
+      ['副歌','c B r B c B r f','反拍开镲：“嚓—哧 嚓—哧”。','F G Am Am'],['间奏','h h i i','鼓几乎全停，只剩踩镲，再把四踩带回来。','Am F C G'],['副歌 2','c B r B c B r f','','F G Am Am'],['尾声','e','','Am']]},
+  {id:'p_folk',g:'流行乐',name:'单车与远方',bpm:100,desc:'民谣流行。主歌右手在落地嗵上打八分，像远处的脚步；副歌底鼓四踩像大家一起跺脚；桥段是军鼓十六分的“火车节奏”。',
+   pop:{style:'民谣流行',en:'Folk Pop',key:'G 大调',lv:2,col:'#9c6c06',pts:['右手在落地嗵上的律动','副歌四踩 + 叮叮镲','火车节奏：十六分轻音铺底，2、4 拍重音']},
+   N:{i:['前奏：落地嗵八分','右手落地嗵八分，底鼓第 1、3 拍。'],A:['主歌：落地嗵律动','右手还在落地嗵，左手军鼓 2、4 拍。'],f:['民谣过门','后两拍军鼓八分，再到中嗵、落地嗵。'],B:['导歌：回到踩镲','标准八分律动。'],c:['副歌第一小节','吊镲开场，底鼓开始四踩。'],r:['副歌：四踩 + 叮叮镲','底鼓每拍一下，像跺脚。'],t:['桥段：火车节奏','军鼓十六分不停：括号是轻音，2、4 拍重音。']},
+   P:{i:'F:x-x-x-x-x-x-x-x- K:x-------x-------',A:'F:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-x-----',f:'H:x-x-x-x--------- S:----x---x-x----- T2:------------x--- F:--------------x- K:x---------------',B:'H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x-------x-x-----',
+      c:PF+'K:x---x---x---x---',r:'R:x-x-x-x-x-x-x-x- S:----x-------x--- K:x---x---x---x---',t:'S:ggggxgggggggxggg K:x-------x-------',e:CE},
+   S:[['前奏','i i i f','右手在落地嗵上打八分，像远处的脚步声。','G C G D'],['主歌','A A A f A A A f','右手还在落地嗵，左手军鼓 2、4 拍。','G D Em C'],['导歌','B B B f','右手回到踩镲。','C D Em D'],
+      ['副歌','c r r f c r r f','底鼓每拍一下，像大家一起跺脚拍手。','G D Em C'],['桥段','t t t f','火车节奏：十六分 RLRL，轻音铺底。','Em C G D'],['副歌 2','c r r f c r r f','','G D Em C'],['尾声','i e','','G G']]},
+  {id:'p_hiphop',g:'流行乐',name:'街角节拍',bpm:90,desc:'嘻哈流行。Boom-bap 律动：底鼓落在十六分的“a”上，军鼓又重又干脆；导歌踩镲加了十六分小花样。',
+   pop:{style:'嘻哈流行',en:'Hip-hop Pop',key:'A 小调（七和弦）',lv:2,col:'#33302f',pts:['底鼓落在“a”上的切分','军鼓重音要干脆','踩镲十六分小花样']},
+   N:{i:['前奏：踩镲 + 底鼓','底鼓第 1 拍和第 2 拍的“a”、第 3 拍后半拍。'],A:['主歌：Boom-bap','“咚—咚 啪”，慵懒但稳定。'],A2:['主歌变化','底鼓多两下，最后半拍开镲。'],T:['导歌：踩镲花样','踩镲在 8 分里夹着十六分，右手放松。'],f:['嘻哈过门','后两拍军鼓和嗵鼓交错。'],c:['副歌第一小节','吊镲开场，加上军鼓轻音。'],h:['桥段：半拍','军鼓只在第 3 拍。']},
+   P:{i:'H:x-x-x-x-x-x-x-x- K:x------x--x-----',A:'H:x-x-x-x-x-x-x-x- S:----x-------x--- K:x------x--x-----',A2:'H:x-x-x-x-x-x-x-o- S:----x-------x--- K:x-x----x--x--x--',T:'H:x-xxx-x-x-xxx-xx S:----x-------x--- K:x------x--x-----',
+      f:'H:x-x-x-x--------- S:----x---x--x--x- T1:----------x----- F:-------------x-x K:x---------------',c:'C:x--------------- H:--x-x-x-x-x-x-x- S:----x--g-g--x--- K:x------x--x-x---',h:'H:x-x-x-x-x-x-x-x- S:--------x------- K:x--x------x-----',e:CE},
+   S:[['前奏','i i','底鼓落在第 2 拍的“a”上，是嘻哈的慵懒感。','Am7 Dm7'],['主歌','A A A A2 A A A f','Boom-bap：军鼓要打得又重又干脆。','Am7 Dm7 Em7 Am7'],['导歌','T T T f','踩镲多了十六分的小花样。','Fmaj7 G Em7 Am7'],
+      ['副歌','c T A T c T A f','副歌加上军鼓轻音。','Fmaj7 G Em7 Am7'],['桥段','h h h f','半拍感觉，军鼓只在第 3 拍。','Dm7 Em7 Fmaj7 G'],['副歌 2','c T A T c T A f','','Fmaj7 G Em7 Am7'],['尾声','i e','','Am7 Am7']]}
+);
+function norm(s){s.flat=s.bars.map((b,i)=>({p:b.p,sec:b.sec,L:b.L||barL(b.p),ss:i===0||s.bars[i-1].sec!==b.sec,ch:b.ch||null,pid:b.pid}));s.secs=[];
+  s.flat.forEach((b,i)=>{if(b.ss)s.secs.push({name:b.sec,from:i,to:i});else s.secs.at(-1).to=i;b.si=s.secs.length-1});return s}
+const SONGS=RAW.map(r=>{const bars=[];r.S.forEach(([sec,ids,,chs])=>{const c=chs?chs.split(' '):null;ids.split(' ').forEach((id,k)=>bars.push({sec,pid:id,p:pp(r.P[id]),ch:c?c[k%c.length]:null}))});
+  return norm({id:r.id,g:r.g||'教学曲目',name:r.name,bpm:r.bpm,desc:r.desc,pop:r.pop,N:r.N,bars,tips:Object.fromEntries(r.S.map(x=>[x[0],x[2]||'']))})});
 function clean(x){const bars=(Array.isArray(x&&x.bars)?x.bars:[]).slice(0,300).map(b=>{const src=b&&b.p||{},L=(+(b&&b.L)===24||DR.some(d=>String(src[d]||'').length>16))?24:16,p={};
     DR.forEach(d=>{let r=String(src[d]||'').slice(0,L).replace(/[^xog-]/g,'-');r=d==='H'?r.replace(/g/g,'x'):d==='S'?r.replace(/o/g,'x'):r.replace(/[og]/g,'x');if(/[xog]/.test(r))p[d]=r.padEnd(L,'-')});
     return{sec:String(b&&b.sec||'段落').slice(0,20),L,p}});
@@ -795,13 +888,31 @@ const KS={song:SONGS[0],bpm:80,mine:0,listen:false};
 const KG={run:false,notes:[],bars:[]};
 
 function renderSongSel(){const o=s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${s.bpm} BPM</option>`;
-  $('#kSong').innerHTML=[...new Set(SONGS.map(s=>s.g))].map(g=>`<optgroup label="${g}">${SONGS.filter(s=>s.g===g).map(o).join('')}</optgroup>`).join('')+`${MY.length?`<optgroup label="我的鼓谱">${MY.map(o).join('')}</optgroup>`:''}`;$('#kSong').value=KS.song.id}
+  $('#kSong').innerHTML=['教学曲目','流行乐','风格练习曲','节奏型库','我的鼓课'].filter(g=>SONGS.some(s=>s.g===g)).map(g=>`<optgroup label="${g}">${SONGS.filter(s=>s.g===g).map(o).join('')}</optgroup>`).join('')+`${MY.length?`<optgroup label="我的鼓谱">${MY.map(o).join('')}</optgroup>`:''}`;$('#kSong').value=KS.song.id}
 function pickSong(id){kStop(false);KS.song=allSongs().find(s=>s.id===id)||SONGS[0];S.kSong=KS.song.id;const s=KS.song;
   $('#kSong').value=s.id;$('#kDesc').textContent=s.desc;$('#kOrig').textContent=s.bpm;$('#kMy').hidden=!s.my;$('#kSec').textContent=s.name;
   $('#kPctBtns').innerHTML=[.6,.75,.9,1].map(f=>`<button class="btn ghost sm" data-f="${f}">${f===1?'原速':Math.round(f*100)+'%'} · ${Math.round(s.bpm*f)}</button>`).join('');
   $('#kSecSel').innerHTML='<option value="-1">整首</option>'+s.secs.map((x,i)=>`<option value="${i}">${esc(x.name)}（第 ${x.from+1}${x.to>x.from?'–'+(x.to+1):''} 小节）</option>`).join('');
   $('#kSecSel').value=s.secs.length>8?'0':'-1';
+  $('#kBackL').hidden=!s.flat.some(b=>b.ch);$('#kMapW').hidden=s.secs.length>12;$('#kMap').innerHTML=mapHTML(s);markMap();
   setKBpm((S.kBpm||{})[s.id]||s.bpm);renderScore()}
+const SC=n=>/前奏/.test(n)?['#e0a526','#2b1a12']:/主歌/.test(n)?['#7c2a35','#fff']:/导歌/.test(n)?['#c4502d','#fff']:/副歌/.test(n)?['#b51f2e','#fff']:/桥段|间奏/.test(n)?['#5a3d6b','#fff']:/尾声|结尾/.test(n)?['#3a2a2d','#fff']:['#6b5a5c','#fff'];
+const mapHTML=s=>s.secs.map((x,i)=>{const n=x.to-x.from+1,[bg,fg]=SC(x.name),ch=[...new Set(s.flat.slice(x.from,x.to+1).map(b=>b.ch).filter(Boolean))].join(' ');
+  return`<button class="sg" data-s="${i}" style="flex-grow:${n};background:${bg};color:${fg}" title="${esc(x.name)}：第 ${x.from+1}–${x.to+1} 小节${ch?' · 和弦 '+esc(ch):''}"><b>${esc(x.name)}</b><span>${n} 小节</span></button>`}).join('');
+function markMap(){const v=+$('#kSecSel').value;$$('#kMap .sg').forEach(e=>e.classList.toggle('sel',+e.dataset.s===v))}
+$('#kMap').addEventListener('click',e=>{const b=e.target.closest('.sg');if(!b)return;kStop(false);$('#kSecSel').value=b.dataset.s;markMap();$('#kTip').textContent=`已选「${KS.song.secs[b.dataset.s].name}」，按「开始」循环练这一段。`});
+$('#kAll').addEventListener('click',()=>{kStop(false);$('#kSecSel').value='-1';markMap()});
+/* 贝斯与和弦伴奏 */
+const NT={C:0,D:2,E:4,F:5,G:7,A:9,B:11},QL={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11]},hz=m=>440*2**((m-69)/12);
+function chordOf(n){const m=/^([A-G])([#b]?)(maj7|m7|m|7)?$/.exec(n||'');if(!m)return null;return{r:(NT[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12)%12,iv:QL[m[3]||'']}}
+function backBar(b){const f=KG.song.flat[b.sb],c=chordOf(f.ch);if(!c||!KG.bus)return;const st=240/b.bpm/f.L,bar=240/b.bpm,t=b.start,pm=60+c.r-(c.r>6?12:0),bm=36+c.r-(c.r>7?12:0);
+  c.iv.forEach(iv=>[-7,7].forEach(dt=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=hz(pm+iv);o.detune.value=dt;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.011,t+.15);g.gain.setValueAtTime(.011,t+bar-.15);g.gain.linearRampToValueAtTime(0,t+bar);o.connect(g).connect(KG.lp);o.start(t);o.stop(t+bar+.05)}));
+  const k=f.p.K?[...f.p.K].map((ch,i)=>ch==='x'?i:-1).filter(i=>i>=0):[],hs=k.length?k:[0];
+  hs.forEach((s,i)=>{const ts=t+s*st,dur=Math.min((i<hs.length-1?hs[i+1]:f.L)*st-s*st,.7)*.9,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hz(bm);
+    g.gain.setValueAtTime(0,ts);g.gain.linearRampToValueAtTime(.42,ts+.01);g.gain.exponentialRampToValueAtTime(.06,ts+dur);g.gain.linearRampToValueAtTime(0,ts+dur+.03);o.connect(g).connect(KG.bus);o.start(ts);o.stop(ts+dur+.06)})}
+function backOff(){const b=KG.bus;if(!b)return;KG.bus=null;b.gain.setTargetAtTime(0,ac.currentTime,.03);setTimeout(()=>b.disconnect(),600)}
+$('#kBack').addEventListener('change',e=>{if(!e.target.checked)backOff()});
 function setKBpm(v){KS.bpm=Math.min(240,Math.max(30,Math.round(v)||KS.song.bpm));$('#kBpm').value=KS.bpm;$('#kRange').value=KS.bpm;$('#kBpmV').textContent=KS.bpm;
   $('#kPct').textContent=`原速的 ${Math.round(KS.bpm/KS.song.bpm*100)}%`;if(KG.run)KG.bpm=KS.bpm;(S.kBpm||(S.kBpm={}))[KS.song.id]=KS.bpm;save()}
 
@@ -830,7 +941,7 @@ function renderScore(){const box=$('#score'),song=KS.song,W=Math.floor(box.clien
     for(let j=0;j<bpl&&l+j<song.flat.length;j++){const sb=l+j,x0=j*bw,b=song.flat[sb];
       s+=`<line class="bl" x1="${x0+.5}" x2="${x0+.5}" y1="50" y2="90"/><line class="bl" x1="${x0+bw-.5}" x2="${x0+bw-.5}" y1="50" y2="90"/>`;
       if(b.ss)lb+=`<text class="sec" x="${x0+6}" y="14">${esc(b.sec)}</text>`;
-      lb+=`<text class="bn" x="${x0+bw-6}" y="14" text-anchor="end">${sb+1}</text>`;s+=barNotes(b.p,x0+pad,iw,sb,mine,b.L);GEO[sb]={l:li,x:x0+pad,w:iw}}
+      lb+=`<text class="bn" x="${x0+bw-6}" y="14" text-anchor="end">${sb+1}</text>`;if(b.ch)lb+=`<text class="chd" x="${x0+bw/2}" y="14" text-anchor="middle">${esc(b.ch)}</text>`;s+=barNotes(b.p,x0+pad,iw,sb,mine,b.L);GEO[sb]={l:li,x:x0+pad,w:iw}}
     h+=`<div class="lnw"><svg class="ln" width="${W}" height="160" viewBox="0 0 ${W} 160" aria-hidden="true">${lb}<g transform="translate(0 14)">${s}</g></svg></div>`}
   box.innerHTML=h+'<div class="cur" id="cur" hidden></div>';LNS=[...box.querySelectorAll('.lnw')];NEL={};box.querySelectorAll('[data-n]').forEach(e=>NEL[e.dataset.n]=e);KG.line=-1}
 const scRO=new ResizeObserver(()=>requestAnimationFrame(()=>{const w=$('#score').clientWidth;if(w&&w!==scRO.w){scRO.w=w;renderScore()}}));scRO.observe($('#score'));
@@ -841,6 +952,7 @@ function kStart(){
   const song=KS.song,sec=song.secs[+$('#kSecSel').value],from=sec?sec.from:0,to=sec?sec.to:song.flat.length-1;renderScore();
   Object.assign(KG,{run:true,song,seq:Array.from({length:to-from+1},(_,i)=>from+i),pos:0,bpm:KS.bpm,bars:[],notes:[],ni:0,si:0,vi:0,cb:0,cbt:0,
     mine:new Set(STEPS[KS.mine][1]),listen:KS.listen,pts:0,n:0,cnt:{p:0,g:0,o:0,m:0,x:0,w:0},combo:0,maxC:0,dts:[],per:{},end:0,cur:-1,line:-1,pass:0,lit:''});
+  KG.hb=0;KG.bus=null;if($('#kBack').checked&&song.flat.some(b=>b.ch)){KG.bus=ac.createGain();KG.bus.gain.value=.85;KG.bus.connect(master);KG.lp=ac.createBiquadFilter();KG.lp.type='lowpass';KG.lp.frequency.value=1500;KG.lp.connect(KG.bus)}
   const spb=60/KG.bpm;KG.t0=ac.currentTime+.3+4*spb;for(let i=0;i<4;i++)click(KG.t0-(4-i)*spb,i?1:2);
   kAdd();kSched();KG.timer=setInterval(kSched,25);$('#kGo').textContent='停止';$('#kGo').classList.add('on');kHud();kSay(KG.listen?'仔细听，看发光的鼓':'预备……','#f6ece6')}
 function kAdd(){
@@ -854,8 +966,10 @@ function kAdd(){
 function kSched(){if(!KG.run)return;const now=ac.currentTime;while(KG.bars.at(-1).start<now+Math.max(2.5,480/KG.bpm)&&kAdd());
   const ck=$('#kClick').checked,demo=$('#kDemo').checked;
   for(;;){const b=KG.bars[KG.cb];if(!b)break;const t=b.start+KG.cbt*60/b.bpm;if(t>now+.12)break;if(ck)click(t,KG.cbt?1:2);if(++KG.cbt>3){KG.cbt=0;KG.cb++}}
+  while(KG.hb<KG.bars.length&&KG.bars[KG.hb].start<now+.15){backBar(KG.bars[KG.hb]);KG.hb++}
   while(KG.si<KG.notes.length){const n=KG.notes[KG.si];if(n.t>now+.12)break;if(!n.mine||demo)DS[sk(n)](Math.max(n.t,now));KG.si++}}
 function kStop(show){if(!KG.run)return;KG.run=false;clearInterval(KG.timer);$('#kGo').textContent='开始';$('#kGo').classList.remove('on');
+  backOff();$$('#kMap .sg').forEach(e=>e.classList.remove('on'));
   const c=$('#cur');if(c)c.hidden=true;$$('#kit .dr').forEach(g=>g.classList.remove('next','play'));if(show&&KG.n)kResults()}
 function kSay(t,c){const e=$('#kJd');e.textContent=t;e.style.color=c}
 function kHud(){$('#kAcc').textContent=KG.n?Math.round(KG.pts/KG.n)+'%':'—';$('#kCombo').textContent=KG.combo}
@@ -877,7 +991,7 @@ function kFrame(){if(!KG.run)return;const now=aNow(),t=now-S.off/1000;
   if(bi>=0){const b=KG.bars[bi],g=GEO[b.sb],fr=Math.min(1,(now-b.start)*b.bpm/240),cur=$('#cur');
     if(g&&LNS[g.l]&&cur){const ln=LNS[g.l];cur.hidden=false;cur.style.transform=`translate(${(g.x+fr*g.w).toFixed(1)}px,${ln.offsetTop}px)`;
       if(g.l!==KG.line){KG.line=g.l;$('#score').scrollTo({top:ln.offsetTop-8,behavior:RM?'auto':'smooth'})}}
-    if(b.sb!==KG.cur){KG.cur=b.sb;const f=KG.song.flat[b.sb];$('#kSec').textContent=`${f.sec} · 第 ${b.sb+1} 小节 · ${b.bpm} BPM`;
+    if(b.sb!==KG.cur){KG.cur=b.sb;const f=KG.song.flat[b.sb];$('#kSec').textContent=`${f.sec} · 第 ${b.sb+1} 小节${f.ch?' · '+f.ch:''} · ${b.bpm} BPM`;$$('#kMap .sg').forEach(e=>e.classList.toggle('on',+e.dataset.s===f.si));
       $('#kTip').textContent=KG.song.tips[f.sec]||'跟着发光的鼓打：金色光圈是下一下要打的鼓。'}}
   while(KG.vi<KG.notes.length&&KG.notes[KG.vi].t<now-.25)KG.vi++;
   const demo=$('#kDemo').checked,nowS=new Set(),nxt=new Set();let nt=null;
@@ -909,7 +1023,7 @@ $('#lgrid').addEventListener('click',e=>{const b=e.target.closest('.lgc');if(b)t
 $('#kMine').innerHTML=STEPS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('');
 $('#kSong').addEventListener('change',e=>{pickSong(e.target.value);e.target.blur()});
 $('#kMine').addEventListener('change',e=>{kStop(false);KS.mine=+e.target.value;renderScore();e.target.blur()});
-$('#kSecSel').addEventListener('change',e=>{kStop(false);e.target.blur()});
+$('#kSecSel').addEventListener('change',e=>{kStop(false);markMap();e.target.blur()});
 $$('input[name=kMode]').forEach(r=>r.addEventListener('change',()=>{kStop(false);KS.listen=$('input[name=kMode]:checked').value==='listen'}));
 $$('#p-kit .tempo .rnd').forEach(b=>b.addEventListener('click',()=>setKBpm(KS.bpm+ +b.dataset.k)));
 $('#kBpm').addEventListener('change',e=>setKBpm(+e.target.value));
@@ -951,6 +1065,43 @@ $('#edOut').addEventListener('click',()=>{const code=JSON.stringify({name:ED.nam
   navigator.clipboard.writeText(code).then(()=>$('#edMsg').textContent='代码已复制。',()=>{$('#edCode').select();$('#edMsg').textContent='已生成，请手动复制上面的代码。'})});
 $('#edIn').addEventListener('click',()=>{try{const s=clean(JSON.parse($('#edCode').value));ED={id:null,name:s.name,bpm:s.bpm,bars:s.bars,cur:0};edRender();$('#edMsg').textContent='已导入，检查无误后点「保存并打开练习」。'}catch(e){$('#edMsg').textContent='代码格式不对，导入失败。'}});
 
+/* 流行乐页面 */
+const POPS=SONGS.filter(s=>s.pop),ALLD=new Set(DR);let popSel=POPS.find(s=>s.id===S.popSel)||POPS[0];
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function cover(s){const v=s.secs.find(x=>/主歌/.test(x.name)),p=s.flat[v?v.from:0].p;let g='';
+  ['H','S','K'].forEach((d,r)=>{const row=(d==='H'?p.H||p.R||p.F:p[d])||'';for(let i=0;i<16;i++)g+=`<rect x="${7+i*5.4}" y="${44+r*9}" width="4.2" height="6.5" rx="1" fill="#fff" opacity="${/[xog]/.test(row[i]||'')?.92:.16}"/>`});
+  return`<div class="cov" style="--c:${s.pop.col}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="86" cy="12" r="26" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="7"/><circle cx="86" cy="12" r="44" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="5"/>${g}</svg><small>${esc(s.pop.en)}</small><b>${esc(s.pop.style)}</b></div>`}
+function miniBar(p,L){let s='';for(let i=0;i<5;i++)s+=`<line class="sl" x1="0" x2="320" y1="${50+i*10}" y2="${50+i*10}"/>`;
+  return`<svg viewBox="0 8 320 142" aria-hidden="true">${s}<line class="bl" x1="2" x2="2" y1="50" y2="90"/><line class="bl" x1="318" x2="318" y1="50" y2="90"/>${barNotes(p,12,296,'m',ALLD,L)}</svg>`}
+const PLAN=[['听整首示范，眼睛跟着鼓谱走','先不打。听鼓和伴奏，看红线在谱上移动、哪个鼓在发光。',{listen:1,sec:-1,pct:1}],
+  ['主歌循环：只打镲','速度 75%，你只负责右手，其余自动伴奏。',{sec:'主歌',mine:1,pct:.75}],
+  ['副歌循环：镲 + 军鼓 + 双脚','速度 75%，每遍自动 +3 BPM，直到原速。',{sec:'副歌',mine:3,pct:.75,climb:1}],
+  ['整首完整打','所有鼓都自己打。从 80% 开始，每遍 +3 直到原速。',{sec:-1,mine:0,pct:.8,climb:1}],
+  ['原速挑战','原速整首打一遍，不循环，看最后的准确率。',{sec:-1,mine:0,pct:1,loop:0}]];
+function renderPop(){const s=popSel,pids=[...new Set(s.flat.map(b=>b.pid))].filter(id=>s.N[id]);
+  $('#popShelf').innerHTML=POPS.map(x=>`<button class="alb${x===s?' sel':''}" data-id="${x.id}" aria-pressed="${x===s}">${cover(x)}<span class="an">${esc(x.name)}</span><span class="am">${x.bpm} BPM · ${stars(x.pop.lv)}</span></button>`).join('');
+  $('#popD').innerHTML=`<div class="pd1">${cover(s)}<div><h2>${esc(s.name)}</h2><div class="meta"><span>风格 <b>${esc(s.pop.style)}</b></span><span>原速 <b>${s.bpm}</b> BPM</span><span>调 <b>${esc(s.pop.key)}</b></span><span><b>${s.flat.length}</b> 小节</span><span>难度 <b class="st">${stars(s.pop.lv)}</b></span></div>
+    <p class="note">${esc(s.desc)}</p><div class="row" style="margin:0"><button class="btn go" data-plan="0">听整首示范</button><button class="btn" data-plan="3">跟着打整首</button></div></div></div>
+  <div class="card"><h3>歌曲结构：点一段去练</h3><div class="smap" id="popMap">${mapHTML(s)}</div></div>
+  <div class="pd2"><div class="card plan"><h3>推荐练法：5 步从听到原速</h3><ol>${PLAN.map((p,i)=>`<li><div><b>${p[0]}</b><small>${p[1]}</small></div><button class="btn ghost sm" data-plan="${i}">开始</button></li>`).join('')}</ol></div>
+    <div class="card"><h3>这首练什么</h3><ul class="pts">${s.pop.pts.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><h3 style="margin-top:16px">和弦走向</h3><ul class="pts">${s.secs.filter((x,i,a)=>a.findIndex(y=>y.name.replace(/ \d$/,'')===x.name.replace(/ \d$/,''))===i).map(x=>`<li><b>${esc(x.name)}</b>　${esc([...new Set(s.flat.slice(x.from,x.to+1).map(b=>b.ch))].join(' → '))}</li>`).join('')}</ul></div></div>
+  <div><h3 style="font-size:21px;margin:6px 0 4px">鼓谱拆解：这首歌由 ${pids.length} 种小节组成</h3><p class="note">先把每种小节单独读懂、听熟，整首歌就只是把它们按顺序排起来。</p>
+  <div class="pats">${pids.map(id=>{const b=s.flat.find(x=>x.pid===id),[nm,tip]=s.N[id],used=[...new Set(s.flat.filter(x=>x.pid===id).map(x=>x.sec))].join('、');
+    return`<div class="pat"><h4>${esc(nm)}</h4><span class="u">出现在：${esc(used)}</span><div class="paper">${miniBar(b.p,b.L)}</div><p>${esc(tip)}</p><div class="row"><button class="btn ghost sm" data-hear="${id}">听一遍</button><button class="btn ghost sm" data-drill="${id}">去练这段</button></div></div>`}).join('')}</div></div>`}
+function goKit(s,o,go){location.hash='kit';show('kit');pickSong(s.id);
+  const si=typeof o.sec==='string'?Math.max(0,s.secs.findIndex(x=>x.name===o.sec)):o.sec;$('#kSecSel').value=si;markMap();
+  KS.mine=o.mine||0;$('#kMine').value=KS.mine;KS.listen=!!o.listen;$(`input[name=kMode][value=${KS.listen?'listen':'play'}]`).checked=true;
+  $('#kLoop').checked=o.loop!==0;$('#kClimb').checked=!!o.climb;setKBpm(s.bpm*(o.pct||1));scrollTo({top:0});renderScore();
+  if(go)kStart();else $('#kTip').textContent=`已选好「${si<0?'整首':s.secs[si].name}」，按「开始」或回车键。`}
+function hearBar(p,L,bpm){A();const t0=ac.currentTime+.1,st=240/bpm/L;for(let k=0;k<2;k++){const b=t0+k*240/bpm;for(let i=0;i<4;i++)click(b+i*60/bpm,i?0:1);
+  for(const d of DR){const r=p[d];if(r)[...r].forEach((ch,i)=>{if(HITC(ch))DS[sk({ch,d})](b+i*st)})}}}
+$('#popShelf').addEventListener('click',e=>{const b=e.target.closest('.alb');if(!b)return;popSel=POPS.find(x=>x.id===b.dataset.id);S.popSel=popSel.id;save();renderPop()});
+$('#popD').addEventListener('click',e=>{const s=popSel,t=e.target.closest('button');if(!t)return;
+  if(t.dataset.plan)goKit(s,PLAN[+t.dataset.plan][2],true);
+  else if(t.classList.contains('sg'))goKit(s,{sec:+t.dataset.s,pct:.8});
+  else if(t.dataset.drill){const b=s.flat.find(x=>x.pid===t.dataset.drill);goKit(s,{sec:b.si,pct:.8})}
+  else if(t.dataset.hear){const b=s.flat.find(x=>x.pid===t.dataset.hear);hearBar(b.p,b.L,s.bpm)}});
+renderPop();
 renderSongSel();pickSong(S.kSong||SONGS[0].id);edRender();
 renderLv();renderLib();renderCustom();readM();setBpm(M.bpm);updOff();show(location.hash.slice(1));requestAnimationFrame(frame);
 }
